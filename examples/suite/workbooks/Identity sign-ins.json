@@ -1,0 +1,1963 @@
+{
+  "version": "Notebook/1.0",
+  "items": [
+    {
+      "type": 1,
+      "content": {
+        "json": "## Identity sign-ins",
+        "style": "upsell"
+      },
+      "name": "title",
+      "id": "60e68aa8-6431-5b9d-b6c4-9f719631ae2a"
+    },
+    {
+      "type": 1,
+      "content": {
+        "json": "Who is signing in to Microsoft Entra ID and how: failures and why, risky sign-ins, multifactor and Conditional Access coverage, where people sign in from, service principals, and on-premises logons.\n\n**Data:** Microsoft Defender XDR advanced hunting (`EntraIdSignInEvents`, `EntraIdSpnSignInEvents`, `IdentityLogonEvents`, `IdentityDirectoryEvents`). The sign-in tables need Microsoft Entra ID P2; the on-premises tab needs Microsoft Defender for Identity. Each person sees only the data their own role allows.\n\n**Version:** 1.0.0 | **Owner:** name your team here | **Next review:** set a date"
+      },
+      "name": "about",
+      "id": "74061a76-e6a5-5d0d-a57a-5e04aa4d7004"
+    },
+    {
+      "type": 9,
+      "content": {
+        "version": "KqlParameterItem/1.0",
+        "parameters": [
+          {
+            "version": "KqlParameterItem/1.0",
+            "name": "TimeRange",
+            "label": "Time range",
+            "type": 4,
+            "isRequired": true,
+            "isGlobal": true,
+            "typeSettings": {
+              "selectableValues": [
+                {
+                  "durationMs": 3600000
+                },
+                {
+                  "durationMs": 14400000
+                },
+                {
+                  "durationMs": 43200000
+                },
+                {
+                  "durationMs": 86400000
+                },
+                {
+                  "durationMs": 172800000
+                },
+                {
+                  "durationMs": 259200000
+                },
+                {
+                  "durationMs": 604800000
+                },
+                {
+                  "durationMs": 1209600000
+                },
+                {
+                  "durationMs": 2592000000
+                }
+              ],
+              "allowCustom": true
+            },
+            "timeContext": {
+              "durationMs": 86400000
+            },
+            "value": {
+              "durationMs": 604800000
+            },
+            "id": "e0dfa1d8-7d1f-5735-9797-ead44801aa22"
+          },
+          {
+            "version": "KqlParameterItem/1.0",
+            "name": "SignInType",
+            "label": "Sign-in type",
+            "type": 2,
+            "isRequired": true,
+            "typeSettings": {
+              "additionalResourceOptions": [],
+              "showDefault": false
+            },
+            "jsonData": "[{\"value\": \"All\", \"label\": \"All sign-ins\", \"selected\": true}, {\"value\": \"interactiveUser\", \"label\": \"Interactive\", \"selected\": false}, {\"value\": \"nonInteractiveUser\", \"label\": \"Non-interactive\", \"selected\": false}]",
+            "value": "All",
+            "id": "220973c6-292c-55d1-97bf-5326c3ace9c6"
+          }
+        ],
+        "style": "pills"
+      },
+      "name": "parameters",
+      "id": "8976bc84-856d-52db-b70f-c0a0c151415b"
+    },
+    {
+      "type": 11,
+      "content": {
+        "version": "LinkItem/1.0",
+        "style": "paragraph",
+        "links": [
+          {
+            "cellValue": "https://entra.microsoft.com/#view/Microsoft_AAD_IAM/IdentityProtectionMenuBlade/~/RiskyUsers",
+            "linkTarget": "Url",
+            "linkLabel": "Risky users",
+            "style": "link",
+            "id": "d2c4a748-6d9d-5fb1-8ccf-52618b834c8b"
+          },
+          {
+            "cellValue": "https://entra.microsoft.com/#view/Microsoft_AAD_IAM/IdentityProtectionMenuBlade/~/RiskySignIns",
+            "linkTarget": "Url",
+            "linkLabel": "Risky sign-ins",
+            "style": "link",
+            "id": "36862384-770c-5951-93ea-58de09eda766"
+          },
+          {
+            "cellValue": "https://entra.microsoft.com/#view/Microsoft_AAD_ConditionalAccess/ConditionalAccessBlade/~/Policies",
+            "linkTarget": "Url",
+            "linkLabel": "Conditional Access policies",
+            "style": "link",
+            "id": "d3250c7b-f792-5e8d-96de-f48449dba7f3"
+          },
+          {
+            "cellValue": "https://login.microsoftonline.com/error",
+            "linkTarget": "Url",
+            "linkLabel": "Look up an error code",
+            "style": "link",
+            "id": "0d59df35-1646-548f-8732-6b6e4708f5fe"
+          }
+        ]
+      },
+      "name": "portal-links",
+      "id": "ac8b2158-e0f8-5294-ba84-1eb188b229f0"
+    },
+    {
+      "type": 11,
+      "content": {
+        "version": "LinkItem/1.0",
+        "style": "tabs",
+        "links": [
+          {
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Sign-ins",
+            "subTarget": "sign-ins",
+            "style": "link",
+            "id": "726ea31b-8c27-5c3c-bb7c-fba74092120a"
+          },
+          {
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Risk",
+            "subTarget": "risk",
+            "style": "link",
+            "id": "519e955e-1e43-526d-ba4a-a900501ce8c2"
+          },
+          {
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Access controls",
+            "subTarget": "access-controls",
+            "style": "link",
+            "id": "ad671acf-4790-543e-b110-c49fb5016519"
+          },
+          {
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Devices and locations",
+            "subTarget": "devices-and-locations",
+            "style": "link",
+            "id": "3f55a8f6-ae63-5d6a-8710-d94891453f09"
+          },
+          {
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Service principals",
+            "subTarget": "service-principals",
+            "style": "link",
+            "id": "45749ca0-04f8-5d41-a8eb-62a21be95139"
+          },
+          {
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "On-premises",
+            "subTarget": "on-premises",
+            "style": "link",
+            "id": "e931811a-b578-5bd2-b030-7c89bdd39ce2"
+          }
+        ]
+      },
+      "name": "tabs",
+      "id": "248caf0d-68d3-5d0d-9175-806e6a42de07"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 1,
+            "content": {
+              "json": "Sign-ins by people. A failure here is any sign-in that did not finish first time, and that includes ordinary prompts (for multifactor authentication, or to stay signed in) as well as real refusals: read **Why sign-ins failed** before reading the failure count as an attack."
+            },
+            "name": "sign-ins-guide",
+            "id": "e15acd1c-1a2d-5072-aba1-6e725ad967db"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EntraIdSignInEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{SignInType}\" == \"All\" or LogonType has \"{SignInType}\"\n| summarize\n    M1 = count(),\n    M2 = countif(ErrorCode == 0),\n    M3 = countif(ErrorCode != 0),\n    M4 = dcount(AccountUpn),\n    M5 = dcountif(AccountUpn, ErrorCode != 0),\n    M6 = dcount(Application),\n    M7 = dcount(Country)\n| project Metrics = pack_array(\n        bag_pack(\"Order\", 1, \"Metric\", \"Sign-ins\", \"Value\", M1),\n        bag_pack(\"Order\", 2, \"Metric\", \"Successful\", \"Value\", M2),\n        bag_pack(\"Order\", 3, \"Metric\", \"Failed or interrupted\", \"Value\", M3),\n        bag_pack(\"Order\", 4, \"Metric\", \"People\", \"Value\", M4),\n        bag_pack(\"Order\", 5, \"Metric\", \"People with a failure\", \"Value\", M5),\n        bag_pack(\"Order\", 6, \"Metric\", \"Applications\", \"Value\", M6),\n        bag_pack(\"Order\", 7, \"Metric\", \"Countries\", \"Value\", M7))\n| mv-expand Metrics\n| project Order = toint(Metrics.Order), Metric = tostring(Metrics.Metric), Value = tolong(Metrics.Value)\n| order by Order asc",
+              "size": 4,
+              "title": "Sign-ins at a glance",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "tiles",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "tileSettings": {
+                "titleContent": {
+                  "columnMatch": "Metric",
+                  "formatter": 1
+                },
+                "leftContent": {
+                  "columnMatch": "Value",
+                  "formatter": 12,
+                  "formatOptions": {
+                    "palette": "auto"
+                  },
+                  "numberFormat": {
+                    "unit": 17,
+                    "options": {
+                      "style": "decimal",
+                      "maximumFractionDigits": 1
+                    }
+                  }
+                },
+                "showBorder": true,
+                "sortCriteriaField": "Order",
+                "sortOrderField": 1
+              }
+            },
+            "customWidth": "100",
+            "name": "sign-ins-sign-ins-at-a-glance",
+            "id": "e14c03dd-899f-5111-9e3f-9d1423923fa9"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EntraIdSignInEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{SignInType}\" == \"All\" or LogonType has \"{SignInType}\"\n| make-series Successful = countif(ErrorCode == 0) default = 0, Failed = countif(ErrorCode != 0) default = 0 on Timestamp from {TimeRange:start} to {TimeRange:end} step {TimeRange:grain}\n| mv-expand Timestamp to typeof(datetime), Successful to typeof(long), Failed to typeof(long)",
+              "size": 0,
+              "title": "Sign-ins over time",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "linechart",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "chartSettings": {
+                "xAxis": "Timestamp",
+                "ySettings": {
+                  "min": 0
+                },
+                "yAxis": [
+                  "Successful",
+                  "Failed"
+                ],
+                "seriesLabelSettings": [
+                  {
+                    "seriesName": "Successful",
+                    "color": "green"
+                  },
+                  {
+                    "seriesName": "Failed",
+                    "color": "redBright"
+                  }
+                ]
+              }
+            },
+            "customWidth": "50",
+            "name": "sign-ins-sign-ins-over-time",
+            "id": "66da108b-f14e-5303-bbab-2d68129412c2"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EntraIdSignInEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{SignInType}\" == \"All\" or LogonType has \"{SignInType}\"\n| where ErrorCode != 0\n| extend Reason = case(\n        ErrorCode == 50126, \"Wrong user name or password\",\n        ErrorCode == 50053, \"Account locked, or sign-in from a blocked address\",\n        ErrorCode == 50057, \"Account disabled\",\n        ErrorCode == 50055, \"Password expired\",\n        ErrorCode == 50144, \"On-premises password expired\",\n        ErrorCode == 50034, \"Account is not in this directory\",\n        ErrorCode == 50020, \"Account from another provider is not in this tenant\",\n        ErrorCode == 90072, \"External account is not in this tenant\",\n        ErrorCode == 50074, \"Multifactor authentication required\",\n        ErrorCode == 50076, \"Multifactor authentication required by policy or location\",\n        ErrorCode == 50079, \"Multifactor registration required\",\n        ErrorCode == 50072, \"Multifactor registration required\",\n        ErrorCode == 500121, \"Multifactor authentication not completed or denied\",\n        ErrorCode == 50158, \"External security challenge not satisfied\",\n        ErrorCode == 53003, \"Blocked by Conditional Access\",\n        ErrorCode == 53000, \"Device is not compliant\",\n        ErrorCode == 53001, \"Device is not joined to the domain\",\n        ErrorCode == 50097, \"Device authentication required\",\n        ErrorCode == 50105, \"Person is not assigned to the application\",\n        ErrorCode == 65001, \"Consent not granted to the application\",\n        ErrorCode == 50140, \"Keep me signed in prompt\",\n        ErrorCode == 50125, \"Password reset or registration prompt\",\n        ErrorCode == 50173, \"Fresh sign-in needed after a password change or revoked session\",\n        ErrorCode == 50133, \"Session expired or password changed\",\n        ErrorCode == 70043, \"Session expired by sign-in frequency policy\",\n        ErrorCode == 70044, \"Session expired by sign-in frequency policy\",\n        ErrorCode == 7000215, \"Wrong client secret\",\n        ErrorCode == 7000222, \"Client secret expired\",\n        ErrorCode == 700016, \"Application is not in this directory\",\n        strcat(\"Error \", tostring(ErrorCode)))\n| summarize SignIns = count(), People = dcount(AccountUpn), Applications = dcount(Application), Latest = max(Timestamp)\n    by ErrorCode, Reason\n| top 50 by SignIns\n| project Reason, ErrorCode, SignIns, People, Applications, Latest",
+              "size": 0,
+              "title": "Why sign-ins failed",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "SignIns",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange"
+                    }
+                  },
+                  {
+                    "columnMatch": "People",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  },
+                  {
+                    "columnMatch": "Latest",
+                    "formatter": 6
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 50,
+                "labelSettings": [
+                  {
+                    "columnId": "ErrorCode",
+                    "label": "Code"
+                  },
+                  {
+                    "columnId": "SignIns",
+                    "label": "Sign-ins"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "50",
+            "name": "sign-ins-why-sign-ins-failed",
+            "id": "59a99e32-eb89-5c7f-864f-3a3ef68c1e2f"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EntraIdSignInEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{SignInType}\" == \"All\" or LogonType has \"{SignInType}\"\n| make-series Trend = count() default = 0, FailedSeries = countif(ErrorCode != 0) default = 0\n    on Timestamp from {TimeRange:start} to {TimeRange:end} step {TimeRange:grain} by Application\n| extend SignIns = tolong(array_sum(Trend)), Failed = tolong(array_sum(FailedSeries))\n| top 50 by SignIns\n| project Application, SignIns, Trend, Failed",
+              "size": 0,
+              "title": "Applications",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "SignIns",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  },
+                  {
+                    "columnMatch": "Trend",
+                    "formatter": 9,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  },
+                  {
+                    "columnMatch": "Failed",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange"
+                    }
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 50,
+                "labelSettings": [
+                  {
+                    "columnId": "SignIns",
+                    "label": "Sign-ins"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "50",
+            "name": "sign-ins-applications",
+            "id": "38cb4038-1e09-5a10-83cb-a05a2141078b"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EntraIdSignInEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{SignInType}\" == \"All\" or LogonType has \"{SignInType}\"\n| summarize People = dcountif(AccountUpn, ErrorCode != 0), Failed = countif(ErrorCode != 0),\n    Successful = countif(ErrorCode == 0), Country = take_any(Country), Latest = max(Timestamp) by IPAddress\n| where People >= 5\n| top 50 by People\n| project IPAddress, Country, People, Failed, Successful, Latest",
+              "size": 0,
+              "title": "Addresses failing for many people",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "No address failed for five or more people. That is the pattern a password spray leaves.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "People",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "redBright"
+                    }
+                  },
+                  {
+                    "columnMatch": "Failed",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange"
+                    }
+                  },
+                  {
+                    "columnMatch": "Successful",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "green"
+                    }
+                  },
+                  {
+                    "columnMatch": "Latest",
+                    "formatter": 6
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 50,
+                "labelSettings": [
+                  {
+                    "columnId": "IPAddress",
+                    "label": "Address"
+                  },
+                  {
+                    "columnId": "People",
+                    "label": "People with a failure"
+                  },
+                  {
+                    "columnId": "Successful",
+                    "label": "Successful sign-ins"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "50",
+            "name": "sign-ins-addresses-failing-for-many-people",
+            "id": "1c97b94d-e299-597a-9d8f-16237e08d70b"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "sign-ins"
+      },
+      "name": "tab-sign-ins",
+      "id": "3473bcf8-a30b-54aa-a9f6-4b2b8e0023f3"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 1,
+            "content": {
+              "json": "Sign-ins that Microsoft Entra ID Protection scored as risky. **Risky and successful** is the number to act on: a risky sign-in that was refused did its job."
+            },
+            "name": "risk-guide",
+            "id": "73e6c7b9-f5c7-5aab-9d37-4253f64f27de"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EntraIdSignInEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{SignInType}\" == \"All\" or LogonType has \"{SignInType}\"\n| summarize\n    M1 = countif(RiskLevelAggregated >= 10),\n    M2 = countif(RiskLevelAggregated == 100),\n    M3 = countif(RiskLevelAggregated == 50),\n    M4 = countif(RiskLevelAggregated == 10),\n    M5 = countif(RiskLevelAggregated >= 10 and ErrorCode == 0),\n    M6 = dcountif(AccountUpn, RiskLevelAggregated >= 10)\n| project Metrics = pack_array(\n        bag_pack(\"Order\", 1, \"Metric\", \"Risky sign-ins\", \"Value\", M1),\n        bag_pack(\"Order\", 2, \"Metric\", \"High\", \"Value\", M2),\n        bag_pack(\"Order\", 3, \"Metric\", \"Medium\", \"Value\", M3),\n        bag_pack(\"Order\", 4, \"Metric\", \"Low\", \"Value\", M4),\n        bag_pack(\"Order\", 5, \"Metric\", \"Risky and successful\", \"Value\", M5),\n        bag_pack(\"Order\", 6, \"Metric\", \"People with a risky sign-in\", \"Value\", M6))\n| mv-expand Metrics\n| project Order = toint(Metrics.Order), Metric = tostring(Metrics.Metric), Value = tolong(Metrics.Value)\n| order by Order asc",
+              "size": 4,
+              "title": "Risk at a glance",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "tiles",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "tileSettings": {
+                "titleContent": {
+                  "columnMatch": "Metric",
+                  "formatter": 1
+                },
+                "leftContent": {
+                  "columnMatch": "Value",
+                  "formatter": 12,
+                  "formatOptions": {
+                    "palette": "auto"
+                  },
+                  "numberFormat": {
+                    "unit": 17,
+                    "options": {
+                      "style": "decimal",
+                      "maximumFractionDigits": 1
+                    }
+                  }
+                },
+                "showBorder": true,
+                "sortCriteriaField": "Order",
+                "sortOrderField": 1
+              }
+            },
+            "customWidth": "100",
+            "name": "risk-risk-at-a-glance",
+            "id": "90c8d2f3-d865-5977-8b55-944433739675"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EntraIdSignInEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{SignInType}\" == \"All\" or LogonType has \"{SignInType}\"\n| make-series High = countif(RiskLevelAggregated == 100) default = 0, Medium = countif(RiskLevelAggregated == 50) default = 0, Low = countif(RiskLevelAggregated == 10) default = 0 on Timestamp from {TimeRange:start} to {TimeRange:end} step {TimeRange:grain}\n| mv-expand Timestamp to typeof(datetime), High to typeof(long), Medium to typeof(long), Low to typeof(long)",
+              "size": 0,
+              "title": "Risky sign-ins over time",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "barchart",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "chartSettings": {
+                "xAxis": "Timestamp",
+                "ySettings": {
+                  "min": 0
+                },
+                "yAxis": [
+                  "High",
+                  "Medium",
+                  "Low"
+                ],
+                "seriesLabelSettings": [
+                  {
+                    "seriesName": "High",
+                    "color": "redBright"
+                  },
+                  {
+                    "seriesName": "Medium",
+                    "color": "orange"
+                  },
+                  {
+                    "seriesName": "Low",
+                    "color": "yellow"
+                  }
+                ]
+              }
+            },
+            "customWidth": "50",
+            "name": "risk-risky-sign-ins-over-time",
+            "id": "49aea4a1-36bb-5aed-a25f-8b4bb964671e"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EntraIdSignInEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{SignInType}\" == \"All\" or LogonType has \"{SignInType}\"\n| where RiskLevelAggregated >= 10\n| mv-expand Detection = parse_json(RiskEventTypes) to typeof(string)\n| where isnotempty(Detection)\n| summarize SignIns = count(), Successful = countif(ErrorCode == 0), People = dcount(AccountUpn) by Detection\n| order by SignIns desc",
+              "size": 0,
+              "title": "What made them risky",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "No risky sign-ins in this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "SignIns",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange"
+                    }
+                  },
+                  {
+                    "columnMatch": "Successful",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "redBright"
+                    }
+                  },
+                  {
+                    "columnMatch": "People",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 50,
+                "labelSettings": [
+                  {
+                    "columnId": "SignIns",
+                    "label": "Sign-ins"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "50",
+            "name": "risk-what-made-them-risky",
+            "id": "f3cc1d22-ac47-5882-a7d8-4cf0da217bd5"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EntraIdSignInEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{SignInType}\" == \"All\" or LogonType has \"{SignInType}\"\n| where RiskLevelAggregated >= 10\n| summarize SignIns = count(), Successful = countif(ErrorCode == 0), Highest = max(RiskLevelAggregated),\n    Countries = make_set(Country, 5), Applications = make_set(Application, 3), Latest = max(Timestamp) by AccountUpn\n| extend Risk = case(Highest == 100, \"High\", Highest == 50, \"Medium\", \"Low\")\n| order by Highest desc, Successful desc\n| take 100\n| project AccountUpn, Risk, SignIns, Successful, Countries, Applications, Latest",
+              "size": 0,
+              "title": "People with risky sign-ins",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "No risky sign-ins in this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Risk",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "colors",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "==",
+                          "thresholdValue": "High",
+                          "representation": "redBright",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Medium",
+                          "representation": "orange",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Low",
+                          "representation": "yellow",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "Default",
+                          "thresholdValue": null,
+                          "representation": null,
+                          "text": "{0}{1}"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "columnMatch": "SignIns",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange"
+                    }
+                  },
+                  {
+                    "columnMatch": "Successful",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "redBright"
+                    }
+                  },
+                  {
+                    "columnMatch": "Latest",
+                    "formatter": 6
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 100,
+                "labelSettings": [
+                  {
+                    "columnId": "AccountUpn",
+                    "label": "Person"
+                  },
+                  {
+                    "columnId": "Risk",
+                    "label": "Highest risk"
+                  },
+                  {
+                    "columnId": "SignIns",
+                    "label": "Risky sign-ins"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "100",
+            "name": "risk-people-with-risky-sign-ins",
+            "id": "4d9dcddf-4e79-57ad-ba56-f6dfe9129e8a"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EntraIdSignInEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{SignInType}\" == \"All\" or LogonType has \"{SignInType}\"\n| where RiskState in (1, 2, 3, 4, 5)\n| extend State = case(RiskState == 1, \"Confirmed safe\", RiskState == 2, \"Remediated\", RiskState == 3, \"Dismissed\",\n        RiskState == 4, \"At risk\", \"Confirmed compromised\")\n| summarize People = dcount(AccountUpn), SignIns = count() by State\n| order by People desc",
+              "size": 0,
+              "title": "Where risky accounts stand",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "No account had a risk state in this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "People",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  },
+                  {
+                    "columnMatch": "SignIns",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "gray"
+                    }
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 10,
+                "labelSettings": [
+                  {
+                    "columnId": "SignIns",
+                    "label": "Sign-ins"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "100",
+            "name": "risk-where-risky-accounts-stand",
+            "id": "33f2bf38-698f-5e70-854e-56b01901d40c"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "risk"
+      },
+      "name": "tab-risk",
+      "id": "69624fed-3996-5119-a734-4f7f8457ad53"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 1,
+            "content": {
+              "json": "How well multifactor authentication and Conditional Access cover successful sign-ins. A sign-in counts as **single factor** when nothing asked for a second one. **Legacy protocol** means a client that cannot do multifactor authentication at all (IMAP, POP, SMTP and the like)."
+            },
+            "name": "access-controls-guide",
+            "id": "61580c54-8e5c-591d-9c2b-143eae3d3e99"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EntraIdSignInEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{SignInType}\" == \"All\" or LogonType has \"{SignInType}\"\n| summarize\n    M1 = countif(ErrorCode == 0),\n    M2 = countif(ErrorCode == 0 and AuthenticationRequirement == \"multiFactorAuthentication\"),\n    M3 = countif(ErrorCode == 0 and AuthenticationRequirement == \"singleFactorAuthentication\"),\n    M4 = countif(ErrorCode == 0 and ConditionalAccessStatus == 2),\n    M5 = countif(ErrorCode == 53003),\n    M6 = countif(ErrorCode == 0 and isnotempty(ClientAppUsed) and ClientAppUsed !in (\"Browser\", \"Mobile Apps and Desktop clients\"))\n| project Metrics = pack_array(\n        bag_pack(\"Order\", 1, \"Metric\", \"Successful sign-ins\", \"Value\", M1),\n        bag_pack(\"Order\", 2, \"Metric\", \"Multifactor required\", \"Value\", M2),\n        bag_pack(\"Order\", 3, \"Metric\", \"Single factor\", \"Value\", M3),\n        bag_pack(\"Order\", 4, \"Metric\", \"No Conditional Access policy applied\", \"Value\", M4),\n        bag_pack(\"Order\", 5, \"Metric\", \"Blocked by Conditional Access\", \"Value\", M5),\n        bag_pack(\"Order\", 6, \"Metric\", \"Legacy protocol, successful\", \"Value\", M6))\n| mv-expand Metrics\n| project Order = toint(Metrics.Order), Metric = tostring(Metrics.Metric), Value = tolong(Metrics.Value)\n| order by Order asc",
+              "size": 4,
+              "title": "Coverage at a glance",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "tiles",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "tileSettings": {
+                "titleContent": {
+                  "columnMatch": "Metric",
+                  "formatter": 1
+                },
+                "leftContent": {
+                  "columnMatch": "Value",
+                  "formatter": 12,
+                  "formatOptions": {
+                    "palette": "auto"
+                  },
+                  "numberFormat": {
+                    "unit": 17,
+                    "options": {
+                      "style": "decimal",
+                      "maximumFractionDigits": 1
+                    }
+                  }
+                },
+                "showBorder": true,
+                "sortCriteriaField": "Order",
+                "sortOrderField": 1
+              }
+            },
+            "customWidth": "100",
+            "name": "access-controls-coverage-at-a-glance",
+            "id": "42349672-fa80-5892-bd77-646537d80ef0"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EntraIdSignInEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{SignInType}\" == \"All\" or LogonType has \"{SignInType}\"\n| where ErrorCode == 0\n| make-series Multifactor = countif(AuthenticationRequirement == \"multiFactorAuthentication\") default = 0, SingleFactor = countif(AuthenticationRequirement == \"singleFactorAuthentication\") default = 0 on Timestamp from {TimeRange:start} to {TimeRange:end} step {TimeRange:grain}\n| mv-expand Timestamp to typeof(datetime), Multifactor to typeof(long), SingleFactor to typeof(long)",
+              "size": 0,
+              "title": "Successful sign-ins by authentication",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "areachart",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "chartSettings": {
+                "xAxis": "Timestamp",
+                "ySettings": {
+                  "min": 0
+                },
+                "yAxis": [
+                  "Multifactor",
+                  "SingleFactor"
+                ],
+                "seriesLabelSettings": [
+                  {
+                    "seriesName": "Multifactor",
+                    "color": "green"
+                  },
+                  {
+                    "seriesName": "SingleFactor",
+                    "color": "orange"
+                  }
+                ]
+              }
+            },
+            "customWidth": "50",
+            "name": "access-controls-successful-sign-ins-by-authentication",
+            "id": "77d43c11-52fb-54aa-87f1-eac65e480dfd"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EntraIdSignInEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{SignInType}\" == \"All\" or LogonType has \"{SignInType}\"\n| extend Outcome = case(ConditionalAccessStatus == 0, \"Policies applied\", ConditionalAccessStatus == 1, \"Policies failed\",\n        ConditionalAccessStatus == 2, \"No policy applied\", \"Not recorded\")\n| make-series Events = count() default = 0 on Timestamp from {TimeRange:start} to {TimeRange:end} step {TimeRange:grain} by Outcome\n| mv-expand Timestamp to typeof(datetime), Events to typeof(long)",
+              "size": 0,
+              "title": "Conditional Access outcome",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "areachart",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "chartSettings": {
+                "xAxis": "Timestamp",
+                "ySettings": {
+                  "min": 0
+                },
+                "yAxis": [
+                  "Events"
+                ],
+                "group": "Outcome",
+                "createOtherGroup": 10,
+                "seriesLabelSettings": [
+                  {
+                    "seriesName": "Policies applied",
+                    "color": "green"
+                  },
+                  {
+                    "seriesName": "Policies failed",
+                    "color": "redBright"
+                  },
+                  {
+                    "seriesName": "No policy applied",
+                    "color": "orange"
+                  }
+                ]
+              }
+            },
+            "customWidth": "50",
+            "name": "access-controls-conditional-access-outcome",
+            "id": "d1c17f2c-183c-52ef-b35d-dfe3bef7a48c"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EntraIdSignInEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{SignInType}\" == \"All\" or LogonType has \"{SignInType}\"\n| where ErrorCode == 0\n| summarize SignIns = count(), SingleFactor = countif(AuthenticationRequirement == \"singleFactorAuthentication\"),\n    People = dcountif(AccountUpn, AuthenticationRequirement == \"singleFactorAuthentication\") by Application\n| where SingleFactor > 0\n| extend Share = round(100.0 * SingleFactor / SignIns, 1)\n| top 50 by SingleFactor\n| project Application, SingleFactor, Share, People, SignIns",
+              "size": 0,
+              "title": "Applications people reach with a single factor",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "SingleFactor",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange"
+                    }
+                  },
+                  {
+                    "columnMatch": "Share",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange"
+                    }
+                  },
+                  {
+                    "columnMatch": "People",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 50,
+                "labelSettings": [
+                  {
+                    "columnId": "SingleFactor",
+                    "label": "Single factor sign-ins"
+                  },
+                  {
+                    "columnId": "Share",
+                    "label": "Share of sign-ins (%)"
+                  },
+                  {
+                    "columnId": "SignIns",
+                    "label": "All successful sign-ins"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "50",
+            "name": "access-controls-applications-people-reach-with-a-single-factor",
+            "id": "78de4d91-b41c-5c23-94d8-e9d7623edb93"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EntraIdSignInEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{SignInType}\" == \"All\" or LogonType has \"{SignInType}\"\n| where isnotempty(ClientAppUsed) and ClientAppUsed !in (\"Browser\", \"Mobile Apps and Desktop clients\")\n| summarize SignIns = count(), Successful = countif(ErrorCode == 0), People = dcount(AccountUpn),\n    Examples = make_set(AccountUpn, 3), Latest = max(Timestamp) by ClientAppUsed\n| order by SignIns desc",
+              "size": 0,
+              "title": "Legacy protocol sign-ins",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "No legacy protocol sign-ins in this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "SignIns",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange"
+                    }
+                  },
+                  {
+                    "columnMatch": "Successful",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "redBright"
+                    }
+                  },
+                  {
+                    "columnMatch": "People",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  },
+                  {
+                    "columnMatch": "Latest",
+                    "formatter": 6
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 50,
+                "labelSettings": [
+                  {
+                    "columnId": "ClientAppUsed",
+                    "label": "Client"
+                  },
+                  {
+                    "columnId": "SignIns",
+                    "label": "Sign-ins"
+                  },
+                  {
+                    "columnId": "Examples",
+                    "label": "Example accounts"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "50",
+            "name": "access-controls-legacy-protocol-sign-ins",
+            "id": "9b501ed5-9bb4-5707-9fd7-7379f1f2b440"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "access-controls"
+      },
+      "name": "tab-access-controls",
+      "id": "8c307497-da3b-5241-a272-02a941df9c0a"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 1,
+            "content": {
+              "json": "Where successful sign-ins come from and from what kind of device. A person seen in several countries inside one time range is either travelling, on a VPN, or sharing a session with someone else."
+            },
+            "name": "devices-and-locations-guide",
+            "id": "735363d3-ce88-546c-9d53-b62bfb5a617e"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EntraIdSignInEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{SignInType}\" == \"All\" or LogonType has \"{SignInType}\"\n| make-series Trend = count() default = 0, FailedSeries = countif(ErrorCode != 0) default = 0\n    on Timestamp from {TimeRange:start} to {TimeRange:end} step {TimeRange:grain} by Country\n| extend SignIns = tolong(array_sum(Trend)), Failed = tolong(array_sum(FailedSeries))\n| top 50 by SignIns\n| project Country, SignIns, Trend, Failed",
+              "size": 0,
+              "title": "Countries",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "SignIns",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  },
+                  {
+                    "columnMatch": "Trend",
+                    "formatter": 9,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  },
+                  {
+                    "columnMatch": "Failed",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange"
+                    }
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 50,
+                "labelSettings": [
+                  {
+                    "columnId": "SignIns",
+                    "label": "Sign-ins"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "50",
+            "name": "devices-and-locations-countries",
+            "id": "51219d97-9271-5a3c-974c-7bf1401f9e87"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EntraIdSignInEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{SignInType}\" == \"All\" or LogonType has \"{SignInType}\"\n| where ErrorCode == 0\n| where isnotempty(Country)\n| summarize Countries = dcount(Country), Seen = make_set(Country, 10), SignIns = count(), Latest = max(Timestamp) by AccountUpn\n| where Countries >= 2\n| top 50 by Countries\n| project AccountUpn, Countries, Seen, SignIns, Latest",
+              "size": 0,
+              "title": "People signing in from several countries",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "Nobody signed in from more than one country in this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Countries",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange"
+                    }
+                  },
+                  {
+                    "columnMatch": "Latest",
+                    "formatter": 6
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 50,
+                "labelSettings": [
+                  {
+                    "columnId": "AccountUpn",
+                    "label": "Person"
+                  },
+                  {
+                    "columnId": "Seen",
+                    "label": "Seen in"
+                  },
+                  {
+                    "columnId": "SignIns",
+                    "label": "Successful sign-ins"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "50",
+            "name": "devices-and-locations-people-signing-in-from-several-countries",
+            "id": "b1c767b5-c299-539e-9f14-e97c32501f8d"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EntraIdSignInEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{SignInType}\" == \"All\" or LogonType has \"{SignInType}\"\n| where ErrorCode == 0\n| extend Device = case(IsCompliant == 1, \"Compliant\", IsManaged == 1, \"Managed, not compliant\", \"Not managed or not known\")\n| summarize SignIns = count() by Device",
+              "size": 0,
+              "title": "Successful sign-ins by device state",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "barchart",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "chartSettings": {
+                "xAxis": "Device",
+                "yAxis": [
+                  "SignIns"
+                ],
+                "ySettings": {
+                  "min": 0
+                }
+              }
+            },
+            "customWidth": "50",
+            "name": "devices-and-locations-successful-sign-ins-by-device-state",
+            "id": "55be3590-5e42-541f-bee8-333ee7595ede"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EntraIdSignInEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{SignInType}\" == \"All\" or LogonType has \"{SignInType}\"\n| where ErrorCode == 0\n| summarize SignIns = count() by OSPlatform = iff(isempty(OSPlatform), \"Not known\", OSPlatform)\n| top 12 by SignIns",
+              "size": 0,
+              "title": "Successful sign-ins by operating system",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "barchart",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "chartSettings": {
+                "xAxis": "OSPlatform",
+                "yAxis": [
+                  "SignIns"
+                ],
+                "ySettings": {
+                  "min": 0
+                }
+              }
+            },
+            "customWidth": "50",
+            "name": "devices-and-locations-successful-sign-ins-by-operating-system",
+            "id": "83e4fbaa-3b70-580d-9b1a-ec14311cdd77"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EntraIdSignInEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{SignInType}\" == \"All\" or LogonType has \"{SignInType}\"\n| where ErrorCode == 0\n| where IsGuestUser or IsExternalUser == 1\n| summarize SignIns = count(), Applications = make_set(Application, 5), Countries = make_set(Country, 5), Latest = max(Timestamp)\n    by AccountUpn\n| top 100 by SignIns",
+              "size": 0,
+              "title": "Guests and external accounts",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "No guest or external account signed in during this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "SignIns",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  },
+                  {
+                    "columnMatch": "Latest",
+                    "formatter": 6
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 100,
+                "labelSettings": [
+                  {
+                    "columnId": "AccountUpn",
+                    "label": "Account"
+                  },
+                  {
+                    "columnId": "SignIns",
+                    "label": "Successful sign-ins"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "100",
+            "name": "devices-and-locations-guests-and-external-accounts",
+            "id": "18dc68be-adce-5c5a-a9dd-93e4973640ea"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "devices-and-locations"
+      },
+      "name": "tab-devices-and-locations",
+      "id": "c1baff03-6d25-5925-8812-13e405b364d9"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 1,
+            "content": {
+              "json": "Sign-ins by applications and managed identities, which no multifactor prompt protects. A service principal that starts signing in from a new address or country, or whose failures name an expired or wrong secret, deserves a look. The sign-in type filter does not apply here."
+            },
+            "name": "service-principals-guide",
+            "id": "1926e29a-f2cc-5dd4-bd38-188da308d401"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EntraIdSpnSignInEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| summarize\n    M1 = count(),\n    M2 = countif(ErrorCode != 0),\n    M3 = dcount(ServicePrincipalId),\n    M4 = countif(IsManagedIdentity),\n    M5 = dcount(IPAddress),\n    M6 = dcount(Country)\n| project Metrics = pack_array(\n        bag_pack(\"Order\", 1, \"Metric\", \"Sign-ins\", \"Value\", M1),\n        bag_pack(\"Order\", 2, \"Metric\", \"Failed\", \"Value\", M2),\n        bag_pack(\"Order\", 3, \"Metric\", \"Service principals\", \"Value\", M3),\n        bag_pack(\"Order\", 4, \"Metric\", \"Managed identity sign-ins\", \"Value\", M4),\n        bag_pack(\"Order\", 5, \"Metric\", \"Addresses used\", \"Value\", M5),\n        bag_pack(\"Order\", 6, \"Metric\", \"Countries\", \"Value\", M6))\n| mv-expand Metrics\n| project Order = toint(Metrics.Order), Metric = tostring(Metrics.Metric), Value = tolong(Metrics.Value)\n| order by Order asc",
+              "size": 4,
+              "title": "Service principals at a glance",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "tiles",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "tileSettings": {
+                "titleContent": {
+                  "columnMatch": "Metric",
+                  "formatter": 1
+                },
+                "leftContent": {
+                  "columnMatch": "Value",
+                  "formatter": 12,
+                  "formatOptions": {
+                    "palette": "auto"
+                  },
+                  "numberFormat": {
+                    "unit": 17,
+                    "options": {
+                      "style": "decimal",
+                      "maximumFractionDigits": 1
+                    }
+                  }
+                },
+                "showBorder": true,
+                "sortCriteriaField": "Order",
+                "sortOrderField": 1
+              }
+            },
+            "customWidth": "100",
+            "name": "service-principals-service-principals-at-a-glance",
+            "id": "abc505c8-eb11-585b-a7ba-df4896630737"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EntraIdSpnSignInEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| make-series Successful = countif(ErrorCode == 0) default = 0, Failed = countif(ErrorCode != 0) default = 0 on Timestamp from {TimeRange:start} to {TimeRange:end} step {TimeRange:grain}\n| mv-expand Timestamp to typeof(datetime), Successful to typeof(long), Failed to typeof(long)",
+              "size": 0,
+              "title": "Service principal sign-ins over time",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "linechart",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "chartSettings": {
+                "xAxis": "Timestamp",
+                "ySettings": {
+                  "min": 0
+                },
+                "yAxis": [
+                  "Successful",
+                  "Failed"
+                ],
+                "seriesLabelSettings": [
+                  {
+                    "seriesName": "Successful",
+                    "color": "green"
+                  },
+                  {
+                    "seriesName": "Failed",
+                    "color": "redBright"
+                  }
+                ]
+              }
+            },
+            "customWidth": "50",
+            "name": "service-principals-service-principal-sign-ins-over-time",
+            "id": "2dd854a3-5872-5232-bb8b-f06a89fd0d5e"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EntraIdSpnSignInEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where ErrorCode != 0\n| extend Reason = case(\n        ErrorCode == 50126, \"Wrong user name or password\",\n        ErrorCode == 50053, \"Account locked, or sign-in from a blocked address\",\n        ErrorCode == 50057, \"Account disabled\",\n        ErrorCode == 50055, \"Password expired\",\n        ErrorCode == 50144, \"On-premises password expired\",\n        ErrorCode == 50034, \"Account is not in this directory\",\n        ErrorCode == 50020, \"Account from another provider is not in this tenant\",\n        ErrorCode == 90072, \"External account is not in this tenant\",\n        ErrorCode == 50074, \"Multifactor authentication required\",\n        ErrorCode == 50076, \"Multifactor authentication required by policy or location\",\n        ErrorCode == 50079, \"Multifactor registration required\",\n        ErrorCode == 50072, \"Multifactor registration required\",\n        ErrorCode == 500121, \"Multifactor authentication not completed or denied\",\n        ErrorCode == 50158, \"External security challenge not satisfied\",\n        ErrorCode == 53003, \"Blocked by Conditional Access\",\n        ErrorCode == 53000, \"Device is not compliant\",\n        ErrorCode == 53001, \"Device is not joined to the domain\",\n        ErrorCode == 50097, \"Device authentication required\",\n        ErrorCode == 50105, \"Person is not assigned to the application\",\n        ErrorCode == 65001, \"Consent not granted to the application\",\n        ErrorCode == 50140, \"Keep me signed in prompt\",\n        ErrorCode == 50125, \"Password reset or registration prompt\",\n        ErrorCode == 50173, \"Fresh sign-in needed after a password change or revoked session\",\n        ErrorCode == 50133, \"Session expired or password changed\",\n        ErrorCode == 70043, \"Session expired by sign-in frequency policy\",\n        ErrorCode == 70044, \"Session expired by sign-in frequency policy\",\n        ErrorCode == 7000215, \"Wrong client secret\",\n        ErrorCode == 7000222, \"Client secret expired\",\n        ErrorCode == 700016, \"Application is not in this directory\",\n        strcat(\"Error \", tostring(ErrorCode)))\n| summarize SignIns = count(), Principals = dcount(ServicePrincipalId), Examples = make_set(ServicePrincipalName, 3),\n    Latest = max(Timestamp) by ErrorCode, Reason\n| top 50 by SignIns\n| project Reason, ErrorCode, SignIns, Principals, Examples, Latest",
+              "size": 0,
+              "title": "Why service principal sign-ins failed",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "No service principal sign-in failed in this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "SignIns",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange"
+                    }
+                  },
+                  {
+                    "columnMatch": "Latest",
+                    "formatter": 6
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 50,
+                "labelSettings": [
+                  {
+                    "columnId": "ErrorCode",
+                    "label": "Code"
+                  },
+                  {
+                    "columnId": "SignIns",
+                    "label": "Sign-ins"
+                  },
+                  {
+                    "columnId": "Principals",
+                    "label": "Service principals"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "50",
+            "name": "service-principals-why-service-principal-sign-ins-failed",
+            "id": "cc5ff364-ddbd-50f6-865e-9df2f3d52d90"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EntraIdSpnSignInEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| summarize SignIns = count(), Failed = countif(ErrorCode != 0), Addresses = dcount(IPAddress),\n    Countries = make_set(Country, 5), Resources = make_set(ResourceDisplayName, 4), Latest = max(Timestamp)\n    by ServicePrincipalName, ServicePrincipalId, IsManagedIdentity\n| top 100 by SignIns\n| project ServicePrincipalName, ManagedIdentity = iff(IsManagedIdentity, \"Yes\", \"No\"), SignIns, Failed, Addresses,\n    Countries, Resources, Latest, ServicePrincipalId",
+              "size": 0,
+              "title": "Busiest service principals",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "SignIns",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  },
+                  {
+                    "columnMatch": "Failed",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange"
+                    }
+                  },
+                  {
+                    "columnMatch": "Addresses",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "gray"
+                    }
+                  },
+                  {
+                    "columnMatch": "Latest",
+                    "formatter": 6
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 100,
+                "labelSettings": [
+                  {
+                    "columnId": "ServicePrincipalName",
+                    "label": "Service principal"
+                  },
+                  {
+                    "columnId": "ManagedIdentity",
+                    "label": "Managed identity"
+                  },
+                  {
+                    "columnId": "SignIns",
+                    "label": "Sign-ins"
+                  },
+                  {
+                    "columnId": "ServicePrincipalId",
+                    "label": "Object id"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "100",
+            "name": "service-principals-busiest-service-principals",
+            "id": "bd38e641-9c23-5d1b-afea-dfa212399d11"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EntraIdSpnSignInEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where not(IsManagedIdentity) and isnotempty(Country)\n| summarize Countries = dcount(Country), Seen = make_set(Country, 10), Addresses = dcount(IPAddress), SignIns = count()\n    by ServicePrincipalName, ServicePrincipalId\n| where Countries >= 2\n| top 50 by Countries\n| project ServicePrincipalName, Countries, Seen, Addresses, SignIns, ServicePrincipalId",
+              "size": 0,
+              "title": "Service principals signing in from several countries",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "No service principal signed in from more than one country.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Countries",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange"
+                    }
+                  },
+                  {
+                    "columnMatch": "Addresses",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "gray"
+                    }
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 50,
+                "labelSettings": [
+                  {
+                    "columnId": "ServicePrincipalName",
+                    "label": "Service principal"
+                  },
+                  {
+                    "columnId": "Seen",
+                    "label": "Seen in"
+                  },
+                  {
+                    "columnId": "SignIns",
+                    "label": "Sign-ins"
+                  },
+                  {
+                    "columnId": "ServicePrincipalId",
+                    "label": "Object id"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "100",
+            "name": "service-principals-service-principals-signing-in-from-several-countries",
+            "id": "0361ee6e-2c3e-5eaa-b70b-4042ed17992a"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "service-principals"
+      },
+      "name": "tab-service-principals",
+      "id": "ed97ef11-6821-5608-838d-91c850a4c7a5"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 1,
+            "content": {
+              "json": "Active Directory logons and directory changes seen by Microsoft Defender for Identity sensors. Clear text LDAP sends the password readable on the network: each row in that table is an application to fix. The sign-in type filter does not apply here."
+            },
+            "name": "on-premises-guide",
+            "id": "f04b94b6-2660-5b70-8083-e5dde9af45f8"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "IdentityLogonEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where Application == \"Active Directory\"\n| summarize\n    M1 = count(),\n    M2 = countif(ActionType == \"LogonFailed\"),\n    M3 = dcountif(AccountName, ActionType == \"LogonFailed\"),\n    M4 = countif(Protocol =~ \"Kerberos\"),\n    M5 = countif(Protocol =~ \"Ntlm\"),\n    M6 = countif(LogonType =~ \"LDAP cleartext\")\n| project Metrics = pack_array(\n        bag_pack(\"Order\", 1, \"Metric\", \"Logons\", \"Value\", M1),\n        bag_pack(\"Order\", 2, \"Metric\", \"Failed\", \"Value\", M2),\n        bag_pack(\"Order\", 3, \"Metric\", \"Accounts with a failure\", \"Value\", M3),\n        bag_pack(\"Order\", 4, \"Metric\", \"Kerberos\", \"Value\", M4),\n        bag_pack(\"Order\", 5, \"Metric\", \"NTLM\", \"Value\", M5),\n        bag_pack(\"Order\", 6, \"Metric\", \"Clear text LDAP\", \"Value\", M6))\n| mv-expand Metrics\n| project Order = toint(Metrics.Order), Metric = tostring(Metrics.Metric), Value = tolong(Metrics.Value)\n| order by Order asc",
+              "size": 4,
+              "title": "Active Directory at a glance",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "tiles",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "tileSettings": {
+                "titleContent": {
+                  "columnMatch": "Metric",
+                  "formatter": 1
+                },
+                "leftContent": {
+                  "columnMatch": "Value",
+                  "formatter": 12,
+                  "formatOptions": {
+                    "palette": "auto"
+                  },
+                  "numberFormat": {
+                    "unit": 17,
+                    "options": {
+                      "style": "decimal",
+                      "maximumFractionDigits": 1
+                    }
+                  }
+                },
+                "showBorder": true,
+                "sortCriteriaField": "Order",
+                "sortOrderField": 1
+              }
+            },
+            "customWidth": "100",
+            "name": "on-premises-active-directory-at-a-glance",
+            "id": "b95eca96-7bc8-5141-a251-0211cb20a845"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "IdentityLogonEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where Application == \"Active Directory\"\n| where ActionType == \"LogonFailed\"\n| make-series Events = count() default = 0 on Timestamp from {TimeRange:start} to {TimeRange:end} step {TimeRange:grain} by Protocol\n| mv-expand Timestamp to typeof(datetime), Events to typeof(long)",
+              "size": 0,
+              "title": "Failed logons by protocol",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "linechart",
+              "noDataMessage": "No failed Active Directory logons in this time range.",
+              "noDataMessageStyle": 3,
+              "chartSettings": {
+                "xAxis": "Timestamp",
+                "ySettings": {
+                  "min": 0
+                },
+                "yAxis": [
+                  "Events"
+                ],
+                "group": "Protocol",
+                "createOtherGroup": 10
+              }
+            },
+            "customWidth": "50",
+            "name": "on-premises-failed-logons-by-protocol",
+            "id": "dcc4483e-4f11-567d-a1ad-f97f61ed7e51"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "IdentityLogonEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where Application == \"Active Directory\"\n| summarize Logons = count() by LogonType = iff(isempty(LogonType), \"Not recorded\", LogonType)\n| top 12 by Logons",
+              "size": 0,
+              "title": "Logons by type",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "barchart",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "chartSettings": {
+                "xAxis": "LogonType",
+                "yAxis": [
+                  "Logons"
+                ],
+                "ySettings": {
+                  "min": 0
+                }
+              }
+            },
+            "customWidth": "50",
+            "name": "on-premises-logons-by-type",
+            "id": "c5814586-682a-5ea1-a7c0-0c124d30e29b"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "IdentityLogonEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where Application == \"Active Directory\"\n| where ActionType == \"LogonFailed\"\n| summarize Failed = count(), Reasons = make_set(FailureReason, 3), Devices = dcount(DeviceName),\n    Targets = dcount(TargetDeviceName), Latest = max(Timestamp) by AccountName, AccountDomain\n| top 50 by Failed",
+              "size": 0,
+              "title": "Accounts with the most failed logons",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Failed",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "redBright"
+                    }
+                  },
+                  {
+                    "columnMatch": "Devices",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "gray"
+                    }
+                  },
+                  {
+                    "columnMatch": "Targets",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "gray"
+                    }
+                  },
+                  {
+                    "columnMatch": "Latest",
+                    "formatter": 6
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 50,
+                "labelSettings": [
+                  {
+                    "columnId": "AccountName",
+                    "label": "Account"
+                  },
+                  {
+                    "columnId": "AccountDomain",
+                    "label": "Domain"
+                  },
+                  {
+                    "columnId": "Failed",
+                    "label": "Failed logons"
+                  },
+                  {
+                    "columnId": "Devices",
+                    "label": "From devices"
+                  },
+                  {
+                    "columnId": "Targets",
+                    "label": "To devices"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "50",
+            "name": "on-premises-accounts-with-the-most-failed-logons",
+            "id": "8547f1ea-9d25-53d5-a128-653a5e9b6b9f"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "IdentityLogonEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where Application == \"Active Directory\"\n| where LogonType =~ \"LDAP cleartext\"\n| summarize Logons = count(), Accounts = dcount(AccountName), Examples = make_set(AccountName, 3), Latest = max(Timestamp)\n    by DeviceName, TargetDeviceName\n| top 50 by Logons",
+              "size": 0,
+              "title": "Clear text LDAP",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "No clear text LDAP logons in this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Logons",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "redBright"
+                    }
+                  },
+                  {
+                    "columnMatch": "Accounts",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange"
+                    }
+                  },
+                  {
+                    "columnMatch": "Latest",
+                    "formatter": 6
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 50,
+                "labelSettings": [
+                  {
+                    "columnId": "DeviceName",
+                    "label": "From device"
+                  },
+                  {
+                    "columnId": "TargetDeviceName",
+                    "label": "To domain controller"
+                  },
+                  {
+                    "columnId": "Examples",
+                    "label": "Example accounts"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "50",
+            "name": "on-premises-clear-text-ldap",
+            "id": "587380ac-0c48-59c4-912c-f82e30f137e9"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "IdentityDirectoryEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| make-series Trend = count() default = 0 on Timestamp from {TimeRange:start} to {TimeRange:end} step {TimeRange:grain} by ActionType\n| extend Events = tolong(array_sum(Trend))\n| order by Events desc\n| project ActionType, Events, Trend",
+              "size": 0,
+              "title": "Directory changes",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Events",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  },
+                  {
+                    "columnMatch": "Trend",
+                    "formatter": 9,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 100,
+                "labelSettings": [
+                  {
+                    "columnId": "ActionType",
+                    "label": "Change"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "100",
+            "name": "on-premises-directory-changes",
+            "id": "5478be51-e86d-5d3b-98de-ea1b1ebb17c4"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "on-premises"
+      },
+      "name": "tab-on-premises",
+      "id": "14bb42e4-2e8a-5136-931a-64e9c8bd6dac"
+    }
+  ],
+  "isLocked": false,
+  "fallbackResourceIds": [],
+  "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json"
+}

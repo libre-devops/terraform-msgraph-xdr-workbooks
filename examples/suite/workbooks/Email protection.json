@@ -1,0 +1,1693 @@
+{
+  "version": "Notebook/1.0",
+  "items": [
+    {
+      "type": 1,
+      "content": {
+        "json": "## Email protection",
+        "style": "upsell"
+      },
+      "name": "title",
+      "id": "3ab9a940-a1dd-5101-ad7b-80a4c18c1fba"
+    },
+    {
+      "type": 1,
+      "content": {
+        "json": "How Microsoft Defender for Office 365 is handling mail: what arrives, what is caught and how, what people click, and what is removed after delivery.\n\n**Data:** Microsoft Defender XDR advanced hunting (`EmailEvents`, `EmailAttachmentInfo`, `EmailUrlInfo`, `EmailPostDeliveryEvents`, `UrlClickEvents`). Needs Microsoft Defender for Office 365. Each person sees only the data their own role allows.\n\n**Version:** 1.0.0 | **Owner:** name your team here | **Next review:** set a date"
+      },
+      "name": "about",
+      "id": "597fcfe2-8fa8-50f2-a504-a687f02750a4"
+    },
+    {
+      "type": 9,
+      "content": {
+        "version": "KqlParameterItem/1.0",
+        "parameters": [
+          {
+            "version": "KqlParameterItem/1.0",
+            "name": "TimeRange",
+            "label": "Time range",
+            "type": 4,
+            "isRequired": true,
+            "isGlobal": true,
+            "typeSettings": {
+              "selectableValues": [
+                {
+                  "durationMs": 3600000
+                },
+                {
+                  "durationMs": 14400000
+                },
+                {
+                  "durationMs": 43200000
+                },
+                {
+                  "durationMs": 86400000
+                },
+                {
+                  "durationMs": 172800000
+                },
+                {
+                  "durationMs": 259200000
+                },
+                {
+                  "durationMs": 604800000
+                },
+                {
+                  "durationMs": 1209600000
+                },
+                {
+                  "durationMs": 2592000000
+                }
+              ],
+              "allowCustom": true
+            },
+            "timeContext": {
+              "durationMs": 86400000
+            },
+            "value": {
+              "durationMs": 172800000
+            },
+            "id": "a38d146f-61e5-55f2-b7d3-34916f51b27f"
+          },
+          {
+            "version": "KqlParameterItem/1.0",
+            "name": "Direction",
+            "label": "Mail direction",
+            "type": 2,
+            "isRequired": true,
+            "typeSettings": {
+              "additionalResourceOptions": [],
+              "showDefault": false
+            },
+            "jsonData": "[{\"value\": \"Inbound\", \"label\": \"Inbound\", \"selected\": true}, {\"value\": \"Outbound\", \"label\": \"Outbound\", \"selected\": false}, {\"value\": \"Intra-org\", \"label\": \"Inside the organisation\", \"selected\": false}, {\"value\": \"All\", \"label\": \"All mail\", \"selected\": false}]",
+            "value": "Inbound",
+            "id": "0c81911b-6857-5099-884e-08698f3ee21a"
+          }
+        ],
+        "style": "pills"
+      },
+      "name": "parameters",
+      "id": "97c22224-6e20-53f0-a58d-87ad36d9d635"
+    },
+    {
+      "type": 11,
+      "content": {
+        "version": "LinkItem/1.0",
+        "style": "paragraph",
+        "links": [
+          {
+            "cellValue": "https://security.microsoft.com/threatexplorerv3",
+            "linkTarget": "Url",
+            "linkLabel": "Threat Explorer",
+            "style": "link",
+            "id": "bd79f3f8-74d3-5aca-a38d-ff63a88e4e7a"
+          },
+          {
+            "cellValue": "https://security.microsoft.com/quarantine",
+            "linkTarget": "Url",
+            "linkLabel": "Quarantine",
+            "style": "link",
+            "id": "bbe5e110-9e27-5fa8-8145-dc7574d66d09"
+          },
+          {
+            "cellValue": "https://security.microsoft.com/emailandcollabreport",
+            "linkTarget": "Url",
+            "linkLabel": "Email and collaboration reports",
+            "style": "link",
+            "id": "aeeac55c-b580-5c74-b70c-0c33f0c60988"
+          },
+          {
+            "cellValue": "https://security.microsoft.com/reportsubmission",
+            "linkTarget": "Url",
+            "linkLabel": "Submissions",
+            "style": "link",
+            "id": "9ab56829-b598-5f7b-b888-3a9ed7518604"
+          }
+        ]
+      },
+      "name": "portal-links",
+      "id": "5cb56cd1-f2a3-594b-b5fb-b38be88a0fd2"
+    },
+    {
+      "type": 11,
+      "content": {
+        "version": "LinkItem/1.0",
+        "style": "tabs",
+        "links": [
+          {
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Overview",
+            "subTarget": "overview",
+            "style": "link",
+            "id": "3fed0573-6533-5a6e-82a6-4183909ffe02"
+          },
+          {
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Safe Links",
+            "subTarget": "safe-links",
+            "style": "link",
+            "id": "0e4895f4-9abc-5aa0-b9d0-42efeafbacf9"
+          },
+          {
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Safe Attachments",
+            "subTarget": "safe-attachments",
+            "style": "link",
+            "id": "3dee0a54-9618-54f9-ae95-b8a265fc76c5"
+          },
+          {
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "After delivery",
+            "subTarget": "after-delivery",
+            "style": "link",
+            "id": "28542bf6-d25c-5eb0-aeda-e975c9be3b95"
+          },
+          {
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "People and senders",
+            "subTarget": "people-and-senders",
+            "style": "link",
+            "id": "aa88eafa-28c3-5e36-95a2-4bfaa5efa8a5"
+          }
+        ]
+      },
+      "name": "tabs",
+      "id": "c739a00f-cedf-5b8c-b16e-b237dc919335"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 1,
+            "content": {
+              "json": "Mail in the chosen direction. Every number counts a message once for each recipient, as Defender records it: one message to ten people counts ten times. Start with **Delivered with a threat**: that is mail Defender judged bad and a mailbox still received."
+            },
+            "name": "overview-guide",
+            "id": "b0341666-0e29-5981-8ee4-d0636d366af0"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EmailEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{Direction}\" == \"All\" or EmailDirection == \"{Direction}\"\n| summarize\n    M1 = count(),\n    M2 = countif(isnotempty(ThreatTypes)),\n    M3 = countif(ThreatTypes has \"Phish\"),\n    M4 = countif(ThreatTypes has \"Malware\"),\n    M5 = countif(ThreatTypes has \"Spam\"),\n    M6 = countif(DeliveryAction == \"Blocked\"),\n    M7 = countif(isnotempty(ThreatTypes) and DeliveryAction == \"Delivered\")\n| project Metrics = pack_array(\n        bag_pack(\"Order\", 1, \"Metric\", \"Messages\", \"Value\", M1),\n        bag_pack(\"Order\", 2, \"Metric\", \"With a threat\", \"Value\", M2),\n        bag_pack(\"Order\", 3, \"Metric\", \"Phish\", \"Value\", M3),\n        bag_pack(\"Order\", 4, \"Metric\", \"Malware\", \"Value\", M4),\n        bag_pack(\"Order\", 5, \"Metric\", \"Spam\", \"Value\", M5),\n        bag_pack(\"Order\", 6, \"Metric\", \"Blocked\", \"Value\", M6),\n        bag_pack(\"Order\", 7, \"Metric\", \"Delivered with a threat\", \"Value\", M7))\n| mv-expand Metrics\n| project Order = toint(Metrics.Order), Metric = tostring(Metrics.Metric), Value = tolong(Metrics.Value)\n| order by Order asc",
+              "size": 4,
+              "title": "Mail at a glance",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "tiles",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "tileSettings": {
+                "titleContent": {
+                  "columnMatch": "Metric",
+                  "formatter": 1
+                },
+                "leftContent": {
+                  "columnMatch": "Value",
+                  "formatter": 12,
+                  "formatOptions": {
+                    "palette": "auto"
+                  },
+                  "numberFormat": {
+                    "unit": 17,
+                    "options": {
+                      "style": "decimal",
+                      "maximumFractionDigits": 1
+                    }
+                  }
+                },
+                "showBorder": true,
+                "sortCriteriaField": "Order",
+                "sortOrderField": 1
+              }
+            },
+            "customWidth": "100",
+            "name": "overview-mail-at-a-glance",
+            "id": "54b4dad5-7512-5529-aa03-6653895034cd"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EmailEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{Direction}\" == \"All\" or EmailDirection == \"{Direction}\"\n| make-series Phish = countif(ThreatTypes has \"Phish\") default = 0, Malware = countif(ThreatTypes has \"Malware\") default = 0, Spam = countif(ThreatTypes has \"Spam\") default = 0 on Timestamp from {TimeRange:start} to {TimeRange:end} step {TimeRange:grain}\n| mv-expand Timestamp to typeof(datetime), Phish to typeof(long), Malware to typeof(long), Spam to typeof(long)",
+              "size": 0,
+              "title": "Threats over time",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "linechart",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "chartSettings": {
+                "xAxis": "Timestamp",
+                "ySettings": {
+                  "min": 0
+                },
+                "yAxis": [
+                  "Phish",
+                  "Malware",
+                  "Spam"
+                ],
+                "seriesLabelSettings": [
+                  {
+                    "seriesName": "Phish",
+                    "color": "redBright"
+                  },
+                  {
+                    "seriesName": "Malware",
+                    "color": "purple"
+                  },
+                  {
+                    "seriesName": "Spam",
+                    "color": "gray"
+                  }
+                ]
+              }
+            },
+            "customWidth": "50",
+            "name": "overview-threats-over-time",
+            "id": "21b9f157-b7e0-5d8e-aaf6-9bc30eeb51bb"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EmailEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{Direction}\" == \"All\" or EmailDirection == \"{Direction}\"\n| where isnotempty(ThreatTypes)\n| make-series Events = count() default = 0 on Timestamp from {TimeRange:start} to {TimeRange:end} step {TimeRange:grain} by DeliveryAction\n| mv-expand Timestamp to typeof(datetime), Events to typeof(long)",
+              "size": 0,
+              "title": "What happened to mail with a threat",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "areachart",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "chartSettings": {
+                "xAxis": "Timestamp",
+                "ySettings": {
+                  "min": 0
+                },
+                "yAxis": [
+                  "Events"
+                ],
+                "group": "DeliveryAction",
+                "createOtherGroup": 10,
+                "seriesLabelSettings": [
+                  {
+                    "seriesName": "Blocked",
+                    "color": "green"
+                  },
+                  {
+                    "seriesName": "Junked",
+                    "color": "yellow"
+                  },
+                  {
+                    "seriesName": "Delivered",
+                    "color": "redBright"
+                  },
+                  {
+                    "seriesName": "Replaced",
+                    "color": "blue"
+                  }
+                ]
+              }
+            },
+            "customWidth": "50",
+            "name": "overview-what-happened-to-mail-with-a-threat",
+            "id": "ddb7f77f-dcd9-554d-b148-7f00f1fe7e05"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EmailEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{Direction}\" == \"All\" or EmailDirection == \"{Direction}\"\n| where isnotempty(ThreatTypes)\n| where isnotempty(DetectionMethods)\n| extend Methods = parse_json(DetectionMethods)\n| mv-expand Threat = bag_keys(Methods) to typeof(string)\n| mv-expand Method = Methods[Threat] to typeof(string)\n| summarize Messages = count() by Threat, Method\n| order by Messages desc",
+              "size": 0,
+              "title": "How each threat was detected",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Messages",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 50
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "50",
+            "name": "overview-how-each-threat-was-detected",
+            "id": "2e1cbe88-2d5a-537c-aa60-e4f072ff373a"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EmailEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{Direction}\" == \"All\" or EmailDirection == \"{Direction}\"\n| where isnotempty(ThreatTypes)\n| summarize Messages = count() by Location = LatestDeliveryLocation, ThreatTypes\n| order by Messages desc",
+              "size": 0,
+              "title": "Where mail with a threat ended up",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Messages",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange"
+                    }
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 50,
+                "labelSettings": [
+                  {
+                    "columnId": "ThreatTypes",
+                    "label": "Threat"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "50",
+            "name": "overview-where-mail-with-a-threat-ended-up",
+            "id": "504e8902-c921-546f-8ad2-2db52e0d6b57"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EmailEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{Direction}\" == \"All\" or EmailDirection == \"{Direction}\"\n| where isnotempty(ThreatTypes)\n| make-series Trend = count() default = 0, DeliveredSeries = countif(DeliveryAction == \"Delivered\") default = 0\n    on Timestamp from {TimeRange:start} to {TimeRange:end} step {TimeRange:grain} by SenderFromDomain\n| extend Messages = tolong(array_sum(Trend)), Delivered = tolong(array_sum(DeliveredSeries))\n| top 50 by Messages\n| project SenderFromDomain, Messages, Trend, Delivered",
+              "size": 0,
+              "title": "Sender domains of mail with a threat",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Messages",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  },
+                  {
+                    "columnMatch": "Trend",
+                    "formatter": 9,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  },
+                  {
+                    "columnMatch": "Delivered",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "redBright"
+                    }
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 50,
+                "labelSettings": [
+                  {
+                    "columnId": "SenderFromDomain",
+                    "label": "Sender domain"
+                  },
+                  {
+                    "columnId": "Delivered",
+                    "label": "Delivered anyway"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "100",
+            "name": "overview-sender-domains-of-mail-with-a-threat",
+            "id": "7f3f8631-aa37-5d78-8e37-8f5f6c577d58"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "overview"
+      },
+      "name": "tab-overview",
+      "id": "2efa032b-458c-5303-8452-e37150a4606d"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 1,
+            "content": {
+              "json": "Clicks on links that Safe Links rewrote, in mail, Teams and Office apps. **Clicked through a warning** counts people who saw the warning page and carried on: follow those up first."
+            },
+            "name": "safe-links-guide",
+            "id": "d1afa0b8-05a8-57b5-a8a5-c6d23a8bfc50"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "UrlClickEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| summarize\n    M1 = count(),\n    M2 = countif(ActionType == \"ClickAllowed\"),\n    M3 = countif(ActionType startswith \"ClickBlocked\"),\n    M4 = countif(IsClickedThrough),\n    M5 = dcountif(AccountUpn, ActionType startswith \"ClickBlocked\" or IsClickedThrough)\n| project Metrics = pack_array(\n        bag_pack(\"Order\", 1, \"Metric\", \"Clicks\", \"Value\", M1),\n        bag_pack(\"Order\", 2, \"Metric\", \"Allowed\", \"Value\", M2),\n        bag_pack(\"Order\", 3, \"Metric\", \"Blocked\", \"Value\", M3),\n        bag_pack(\"Order\", 4, \"Metric\", \"Clicked through a warning\", \"Value\", M4),\n        bag_pack(\"Order\", 5, \"Metric\", \"People who clicked a bad link\", \"Value\", M5))\n| mv-expand Metrics\n| project Order = toint(Metrics.Order), Metric = tostring(Metrics.Metric), Value = tolong(Metrics.Value)\n| order by Order asc",
+              "size": 4,
+              "title": "Clicks at a glance",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "tiles",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "tileSettings": {
+                "titleContent": {
+                  "columnMatch": "Metric",
+                  "formatter": 1
+                },
+                "leftContent": {
+                  "columnMatch": "Value",
+                  "formatter": 12,
+                  "formatOptions": {
+                    "palette": "auto"
+                  },
+                  "numberFormat": {
+                    "unit": 17,
+                    "options": {
+                      "style": "decimal",
+                      "maximumFractionDigits": 1
+                    }
+                  }
+                },
+                "showBorder": true,
+                "sortCriteriaField": "Order",
+                "sortOrderField": 1
+              }
+            },
+            "customWidth": "100",
+            "name": "safe-links-clicks-at-a-glance",
+            "id": "52fc05ec-17ec-54de-b076-916278ed7c7f"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "UrlClickEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| make-series Events = count() default = 0 on Timestamp from {TimeRange:start} to {TimeRange:end} step {TimeRange:grain} by ActionType\n| mv-expand Timestamp to typeof(datetime), Events to typeof(long)",
+              "size": 0,
+              "title": "Clicks by verdict",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "linechart",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "chartSettings": {
+                "xAxis": "Timestamp",
+                "ySettings": {
+                  "min": 0
+                },
+                "yAxis": [
+                  "Events"
+                ],
+                "group": "ActionType",
+                "createOtherGroup": 10,
+                "seriesLabelSettings": [
+                  {
+                    "seriesName": "ClickAllowed",
+                    "color": "green"
+                  },
+                  {
+                    "seriesName": "ClickBlocked",
+                    "color": "redBright"
+                  },
+                  {
+                    "seriesName": "ClickBlockedByTenantPolicy",
+                    "color": "orange"
+                  }
+                ]
+              }
+            },
+            "customWidth": "50",
+            "name": "safe-links-clicks-by-verdict",
+            "id": "51517f79-5cef-5136-ab2b-65ec1bf870ed"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "UrlClickEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| summarize Clicks = count() by Workload, ActionType",
+              "size": 0,
+              "title": "Clicks by app and verdict",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "barchart",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "chartSettings": {
+                "xAxis": "Workload",
+                "yAxis": [
+                  "Clicks"
+                ],
+                "ySettings": {
+                  "min": 0
+                },
+                "group": "ActionType",
+                "createOtherGroup": 10
+              }
+            },
+            "customWidth": "50",
+            "name": "safe-links-clicks-by-app-and-verdict",
+            "id": "c7be11e5-edd6-55b3-ba77-9f598942ebbd"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "UrlClickEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where ActionType startswith \"ClickBlocked\" or IsClickedThrough\n| extend Domain = tostring(parse_url(Url).Host)\n| summarize Clicks = count(), ClickedThrough = countif(IsClickedThrough), LastClick = max(Timestamp)\n    by AccountUpn, Domain, ThreatTypes, Workload\n| top 100 by Clicks",
+              "size": 0,
+              "title": "Blocked links people clicked",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Clicks",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "redBright"
+                    }
+                  },
+                  {
+                    "columnMatch": "ClickedThrough",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange"
+                    }
+                  },
+                  {
+                    "columnMatch": "LastClick",
+                    "formatter": 6
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 100,
+                "labelSettings": [
+                  {
+                    "columnId": "AccountUpn",
+                    "label": "Person"
+                  },
+                  {
+                    "columnId": "ThreatTypes",
+                    "label": "Threat"
+                  },
+                  {
+                    "columnId": "ClickedThrough",
+                    "label": "Clicked through"
+                  },
+                  {
+                    "columnId": "LastClick",
+                    "label": "Last click"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "100",
+            "name": "safe-links-blocked-links-people-clicked",
+            "id": "cbda669c-3498-5591-b963-e0d47437327a"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "UrlClickEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| extend Domain = tostring(parse_url(Url).Host)\n| summarize Clicks = count(), Blocked = countif(ActionType startswith \"ClickBlocked\"), People = dcount(AccountUpn) by Domain\n| top 50 by Clicks",
+              "size": 0,
+              "title": "Most clicked domains",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Clicks",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  },
+                  {
+                    "columnMatch": "Blocked",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "redBright"
+                    }
+                  },
+                  {
+                    "columnMatch": "People",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "gray"
+                    }
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 50
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "50",
+            "name": "safe-links-most-clicked-domains",
+            "id": "f3d98afa-9f9f-58e0-838b-7fde5a5f196c"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EmailEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{Direction}\" == \"All\" or EmailDirection == \"{Direction}\"\n| where ThreatTypes has \"Phish\"\n| distinct NetworkMessageId\n| join kind=inner (EmailUrlInfo | where Timestamp between ({TimeRange:start} .. {TimeRange:end}) | project NetworkMessageId, UrlDomain) on NetworkMessageId\n| summarize Messages = dcount(NetworkMessageId) by UrlDomain\n| top 50 by Messages",
+              "size": 0,
+              "title": "Link domains in phishing mail",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Messages",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange"
+                    }
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 50,
+                "labelSettings": [
+                  {
+                    "columnId": "UrlDomain",
+                    "label": "Link domain"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "50",
+            "name": "safe-links-link-domains-in-phishing-mail",
+            "id": "6c4b368b-c3cd-5b1e-9374-8dedbad92756"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "safe-links"
+      },
+      "name": "tab-safe-links",
+      "id": "c3799dfc-0427-515e-9399-ede8edc421a2"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 1,
+            "content": {
+              "json": "Attachments Defender examined. A file counts as malicious when Defender gave it a threat type. The same file sent to many people is one row in **Malicious files**, by its SHA-256."
+            },
+            "name": "safe-attachments-guide",
+            "id": "095f3203-e4d8-56ae-a179-07c613280f24"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EmailAttachmentInfo\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| summarize\n    M1 = count(),\n    M2 = countif(isnotempty(ThreatTypes)),\n    M3 = dcountif(SHA256, isnotempty(ThreatTypes)),\n    M4 = dcountif(RecipientEmailAddress, isnotempty(ThreatTypes))\n| project Metrics = pack_array(\n        bag_pack(\"Order\", 1, \"Metric\", \"Attachments\", \"Value\", M1),\n        bag_pack(\"Order\", 2, \"Metric\", \"Malicious\", \"Value\", M2),\n        bag_pack(\"Order\", 3, \"Metric\", \"Different malicious files\", \"Value\", M3),\n        bag_pack(\"Order\", 4, \"Metric\", \"Recipients sent one\", \"Value\", M4))\n| mv-expand Metrics\n| project Order = toint(Metrics.Order), Metric = tostring(Metrics.Metric), Value = tolong(Metrics.Value)\n| order by Order asc",
+              "size": 4,
+              "title": "Attachments at a glance",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "tiles",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "tileSettings": {
+                "titleContent": {
+                  "columnMatch": "Metric",
+                  "formatter": 1
+                },
+                "leftContent": {
+                  "columnMatch": "Value",
+                  "formatter": 12,
+                  "formatOptions": {
+                    "palette": "auto"
+                  },
+                  "numberFormat": {
+                    "unit": 17,
+                    "options": {
+                      "style": "decimal",
+                      "maximumFractionDigits": 1
+                    }
+                  }
+                },
+                "showBorder": true,
+                "sortCriteriaField": "Order",
+                "sortOrderField": 1
+              }
+            },
+            "customWidth": "100",
+            "name": "safe-attachments-attachments-at-a-glance",
+            "id": "6515d55a-433c-591e-aa68-8ef75031422b"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EmailAttachmentInfo\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where isnotempty(ThreatTypes)\n| make-series Events = count() default = 0 on Timestamp from {TimeRange:start} to {TimeRange:end} step {TimeRange:grain} by ThreatTypes\n| mv-expand Timestamp to typeof(datetime), Events to typeof(long)",
+              "size": 0,
+              "title": "Malicious attachments over time",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "linechart",
+              "noDataMessage": "No malicious attachments in this time range.",
+              "noDataMessageStyle": 3,
+              "chartSettings": {
+                "xAxis": "Timestamp",
+                "ySettings": {
+                  "min": 0
+                },
+                "yAxis": [
+                  "Events"
+                ],
+                "group": "ThreatTypes",
+                "createOtherGroup": 10
+              }
+            },
+            "customWidth": "50",
+            "name": "safe-attachments-malicious-attachments-over-time",
+            "id": "8bb26158-bc8e-5477-8aa6-7c4eda0871ac"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EmailAttachmentInfo\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where isnotempty(ThreatTypes)\n| summarize Attachments = count() by FileType\n| top 15 by Attachments",
+              "size": 0,
+              "title": "Malicious attachments by file type",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "barchart",
+              "noDataMessage": "No malicious attachments in this time range.",
+              "noDataMessageStyle": 3,
+              "chartSettings": {
+                "xAxis": "FileType",
+                "yAxis": [
+                  "Attachments"
+                ],
+                "ySettings": {
+                  "min": 0
+                }
+              }
+            },
+            "customWidth": "50",
+            "name": "safe-attachments-malicious-attachments-by-file-type",
+            "id": "59390da7-9811-59c6-b84f-32a3cfb2af1d"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EmailAttachmentInfo\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where isnotempty(ThreatTypes)\n| summarize Messages = count(), Recipients = dcount(RecipientEmailAddress), Names = make_set(FileName, 3),\n    FirstSeen = min(Timestamp), LastSeen = max(Timestamp)\n    by SHA256, FileType, ThreatNames, ThreatTypes\n| top 100 by Messages\n| project Names, FileType, ThreatTypes, ThreatNames, Messages, Recipients, FirstSeen, LastSeen, SHA256",
+              "size": 0,
+              "title": "Malicious files",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "No malicious attachments in this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Messages",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "redBright"
+                    }
+                  },
+                  {
+                    "columnMatch": "Recipients",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange"
+                    }
+                  },
+                  {
+                    "columnMatch": "FirstSeen",
+                    "formatter": 6
+                  },
+                  {
+                    "columnMatch": "LastSeen",
+                    "formatter": 6
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 100,
+                "labelSettings": [
+                  {
+                    "columnId": "Names",
+                    "label": "File names"
+                  },
+                  {
+                    "columnId": "FileType",
+                    "label": "Type"
+                  },
+                  {
+                    "columnId": "ThreatTypes",
+                    "label": "Threat"
+                  },
+                  {
+                    "columnId": "ThreatNames",
+                    "label": "Family"
+                  },
+                  {
+                    "columnId": "FirstSeen",
+                    "label": "First seen"
+                  },
+                  {
+                    "columnId": "LastSeen",
+                    "label": "Last seen"
+                  },
+                  {
+                    "columnId": "SHA256",
+                    "label": "SHA-256"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "100",
+            "name": "safe-attachments-malicious-files",
+            "id": "0b83f6b7-afa7-5c49-989d-bf0a9aadd501"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EmailAttachmentInfo\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where isnotempty(ThreatTypes)\n| where isnotempty(DetectionMethods)\n| extend Methods = parse_json(DetectionMethods)\n| mv-expand Threat = bag_keys(Methods) to typeof(string)\n| mv-expand Method = Methods[Threat] to typeof(string)\n| summarize Attachments = count() by Threat, Method\n| order by Attachments desc",
+              "size": 0,
+              "title": "How malicious attachments were detected",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Attachments",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 50
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "50",
+            "name": "safe-attachments-how-malicious-attachments-were-detected",
+            "id": "8b1eba37-404c-5005-b956-6e67595d78e9"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EmailAttachmentInfo\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where isnotempty(ThreatTypes)\n| summarize Attachments = count(), Files = dcount(SHA256), LastSeen = max(Timestamp) by RecipientEmailAddress\n| top 50 by Attachments",
+              "size": 0,
+              "title": "Recipients sent the most malicious attachments",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Attachments",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "redBright"
+                    }
+                  },
+                  {
+                    "columnMatch": "LastSeen",
+                    "formatter": 6
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 50,
+                "labelSettings": [
+                  {
+                    "columnId": "RecipientEmailAddress",
+                    "label": "Recipient"
+                  },
+                  {
+                    "columnId": "Files",
+                    "label": "Different files"
+                  },
+                  {
+                    "columnId": "LastSeen",
+                    "label": "Last seen"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "50",
+            "name": "safe-attachments-recipients-sent-the-most-malicious-attachments",
+            "id": "636abd45-c7c8-5347-b2d5-a0945974deee"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "safe-attachments"
+      },
+      "name": "tab-safe-attachments",
+      "id": "b7370a2a-252e-51a1-ba2b-31d651c5fe2f"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 1,
+            "content": {
+              "json": "What happened to mail after it reached a mailbox: zero-hour auto purge (ZAP) removing mail Defender later judged bad, and people in security removing mail by hand. **Time in the mailbox** is how long that mail sat there first, which is the window someone had to open it."
+            },
+            "name": "after-delivery-guide",
+            "id": "4c6d9485-f6ae-5069-864d-5e7ce6053f6b"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EmailPostDeliveryEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| summarize\n    M1 = count(),\n    M2 = countif(ActionType =~ \"Phish ZAP\"),\n    M3 = countif(ActionType =~ \"Malware ZAP\"),\n    M4 = countif(ActionType =~ \"Spam ZAP\"),\n    M5 = countif(ActionType =~ \"Manual remediation\"),\n    M6 = dcount(RecipientEmailAddress)\n| project Metrics = pack_array(\n        bag_pack(\"Order\", 1, \"Metric\", \"Actions\", \"Value\", M1),\n        bag_pack(\"Order\", 2, \"Metric\", \"Phish ZAP\", \"Value\", M2),\n        bag_pack(\"Order\", 3, \"Metric\", \"Malware ZAP\", \"Value\", M3),\n        bag_pack(\"Order\", 4, \"Metric\", \"Spam ZAP\", \"Value\", M4),\n        bag_pack(\"Order\", 5, \"Metric\", \"Removed by hand\", \"Value\", M5),\n        bag_pack(\"Order\", 6, \"Metric\", \"Mailboxes touched\", \"Value\", M6))\n| mv-expand Metrics\n| project Order = toint(Metrics.Order), Metric = tostring(Metrics.Metric), Value = tolong(Metrics.Value)\n| order by Order asc",
+              "size": 4,
+              "title": "Actions at a glance",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "tiles",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "tileSettings": {
+                "titleContent": {
+                  "columnMatch": "Metric",
+                  "formatter": 1
+                },
+                "leftContent": {
+                  "columnMatch": "Value",
+                  "formatter": 12,
+                  "formatOptions": {
+                    "palette": "auto"
+                  },
+                  "numberFormat": {
+                    "unit": 17,
+                    "options": {
+                      "style": "decimal",
+                      "maximumFractionDigits": 1
+                    }
+                  }
+                },
+                "showBorder": true,
+                "sortCriteriaField": "Order",
+                "sortOrderField": 1
+              }
+            },
+            "customWidth": "100",
+            "name": "after-delivery-actions-at-a-glance",
+            "id": "075d8c4a-0e2f-5d3c-953c-622b888ebc97"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EmailPostDeliveryEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| make-series Events = count() default = 0 on Timestamp from {TimeRange:start} to {TimeRange:end} step {TimeRange:grain} by ActionType\n| mv-expand Timestamp to typeof(datetime), Events to typeof(long)",
+              "size": 0,
+              "title": "Actions over time",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "linechart",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "chartSettings": {
+                "xAxis": "Timestamp",
+                "ySettings": {
+                  "min": 0
+                },
+                "yAxis": [
+                  "Events"
+                ],
+                "group": "ActionType",
+                "createOtherGroup": 10
+              }
+            },
+            "customWidth": "50",
+            "name": "after-delivery-actions-over-time",
+            "id": "1cc2fd95-8443-5ffe-b1fa-caa83545c0f3"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EmailPostDeliveryEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| make-series Events = count() default = 0 on Timestamp from {TimeRange:start} to {TimeRange:end} step {TimeRange:grain} by Action\n| mv-expand Timestamp to typeof(datetime), Events to typeof(long)",
+              "size": 0,
+              "title": "Where the mail was moved",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "areachart",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "chartSettings": {
+                "xAxis": "Timestamp",
+                "ySettings": {
+                  "min": 0
+                },
+                "yAxis": [
+                  "Events"
+                ],
+                "group": "Action",
+                "createOtherGroup": 10
+              }
+            },
+            "customWidth": "50",
+            "name": "after-delivery-where-the-mail-was-moved",
+            "id": "492e0360-c40c-56a0-980b-d1ef29292236"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EmailPostDeliveryEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where ActionType has \"ZAP\"\n| project NetworkMessageId, RecipientEmailAddress, ActionType, Removed = Timestamp\n| join kind=inner (\n    EmailEvents\n    | where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n    | project NetworkMessageId, RecipientEmailAddress, Delivered = Timestamp\n) on NetworkMessageId, RecipientEmailAddress\n| extend Minutes = datetime_diff(\"minute\", Removed, Delivered)\n| where Minutes >= 0\n| summarize Messages = count(), Median = percentile(Minutes, 50), P95 = percentile(Minutes, 95), Longest = max(Minutes)\n    by ActionType\n| order by Messages desc",
+              "size": 0,
+              "title": "Time in the mailbox before ZAP removed it",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "No ZAP removals of mail delivered in this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Messages",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  },
+                  {
+                    "columnMatch": "Median",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange"
+                    }
+                  },
+                  {
+                    "columnMatch": "P95",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange"
+                    }
+                  },
+                  {
+                    "columnMatch": "Longest",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "redBright"
+                    }
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 20,
+                "labelSettings": [
+                  {
+                    "columnId": "ActionType",
+                    "label": "Action"
+                  },
+                  {
+                    "columnId": "Median",
+                    "label": "Median minutes"
+                  },
+                  {
+                    "columnId": "P95",
+                    "label": "95th percentile minutes"
+                  },
+                  {
+                    "columnId": "Longest",
+                    "label": "Longest minutes"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "50",
+            "name": "after-delivery-time-in-the-mailbox-before-zap-removed-it",
+            "id": "cfe54a96-f4d6-5e1d-b4b8-90adef560cd1"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EmailPostDeliveryEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| summarize Actions = count() by ActionType, Action, ActionTrigger, ActionResult\n| order by Actions desc",
+              "size": 0,
+              "title": "Actions by trigger and result",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Actions",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 50,
+                "labelSettings": [
+                  {
+                    "columnId": "ActionType",
+                    "label": "Action type"
+                  },
+                  {
+                    "columnId": "Action",
+                    "label": "What was done"
+                  },
+                  {
+                    "columnId": "ActionTrigger",
+                    "label": "Trigger"
+                  },
+                  {
+                    "columnId": "ActionResult",
+                    "label": "Result"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "50",
+            "name": "after-delivery-actions-by-trigger-and-result",
+            "id": "a6808535-2b23-5ecb-a973-ca1dea6a8ae7"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EmailPostDeliveryEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| make-series Trend = count() default = 0 on Timestamp from {TimeRange:start} to {TimeRange:end} step {TimeRange:grain} by RecipientEmailAddress\n| extend Actions = tolong(array_sum(Trend))\n| top 50 by Actions\n| project RecipientEmailAddress, Actions, Trend",
+              "size": 0,
+              "title": "Mailboxes with the most mail removed",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Actions",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange"
+                    }
+                  },
+                  {
+                    "columnMatch": "Trend",
+                    "formatter": 9,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange"
+                    }
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 50,
+                "labelSettings": [
+                  {
+                    "columnId": "RecipientEmailAddress",
+                    "label": "Mailbox"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "100",
+            "name": "after-delivery-mailboxes-with-the-most-mail-removed",
+            "id": "42848597-99d9-5728-b570-58c5b774cdb0"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "after-delivery"
+      },
+      "name": "tab-after-delivery",
+      "id": "317089cc-073e-5771-b5b5-24f92f3042c3"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 1,
+            "content": {
+              "json": "Who is being targeted, and why mail with a threat still got through. **Why it was delivered** names the policy or the person's own setting that let it in: an allow list that is too wide shows up here."
+            },
+            "name": "people-and-senders-guide",
+            "id": "e128b6fd-768a-5a01-ae49-4fdc7ec624da"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EmailEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{Direction}\" == \"All\" or EmailDirection == \"{Direction}\"\n| where isnotempty(ThreatTypes)\n| make-series Trend = count() default = 0, PhishSeries = countif(ThreatTypes has \"Phish\") default = 0,\n    MalwareSeries = countif(ThreatTypes has \"Malware\") default = 0,\n    DeliveredSeries = countif(DeliveryAction == \"Delivered\") default = 0\n    on Timestamp from {TimeRange:start} to {TimeRange:end} step {TimeRange:grain} by RecipientEmailAddress\n| extend Threats = tolong(array_sum(Trend)), Phish = tolong(array_sum(PhishSeries)),\n    Malware = tolong(array_sum(MalwareSeries)), Delivered = tolong(array_sum(DeliveredSeries))\n| top 50 by Threats\n| project RecipientEmailAddress, Threats, Trend, Phish, Malware, Delivered",
+              "size": 0,
+              "title": "Most targeted recipients",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Threats",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  },
+                  {
+                    "columnMatch": "Trend",
+                    "formatter": 9,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  },
+                  {
+                    "columnMatch": "Phish",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "redBright"
+                    }
+                  },
+                  {
+                    "columnMatch": "Malware",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "purple"
+                    }
+                  },
+                  {
+                    "columnMatch": "Delivered",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange"
+                    }
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 50,
+                "labelSettings": [
+                  {
+                    "columnId": "RecipientEmailAddress",
+                    "label": "Recipient"
+                  },
+                  {
+                    "columnId": "Delivered",
+                    "label": "Delivered anyway"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "100",
+            "name": "people-and-senders-most-targeted-recipients",
+            "id": "83a6866c-bcdf-5df3-b91f-d2940b1ba1a9"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EmailEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{Direction}\" == \"All\" or EmailDirection == \"{Direction}\"\n| where isnotempty(ThreatTypes)\n| where DeliveryAction == \"Delivered\"\n| summarize Messages = count(), Recipients = dcount(RecipientEmailAddress)\n    by ThreatTypes, OrgLevelPolicy, OrgLevelAction, UserLevelPolicy, UserLevelAction\n| order by Messages desc",
+              "size": 0,
+              "title": "Why mail with a threat was delivered",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "No mail with a threat was delivered in this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Messages",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "redBright"
+                    }
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 50,
+                "labelSettings": [
+                  {
+                    "columnId": "ThreatTypes",
+                    "label": "Threat"
+                  },
+                  {
+                    "columnId": "OrgLevelPolicy",
+                    "label": "Organisation policy"
+                  },
+                  {
+                    "columnId": "OrgLevelAction",
+                    "label": "Organisation action"
+                  },
+                  {
+                    "columnId": "UserLevelPolicy",
+                    "label": "Person's setting"
+                  },
+                  {
+                    "columnId": "UserLevelAction",
+                    "label": "Person's action"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "50",
+            "name": "people-and-senders-why-mail-with-a-threat-was-delivered",
+            "id": "6004d9d0-996e-5aeb-9482-fa3761472860"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EmailEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{Direction}\" == \"All\" or EmailDirection == \"{Direction}\"\n| extend Auth = parse_json(AuthenticationDetails)\n| summarize Messages = count(), WithThreat = countif(isnotempty(ThreatTypes))\n    by SPF = tostring(Auth.SPF), DKIM = tostring(Auth.DKIM), DMARC = tostring(Auth.DMARC), CompAuth = tostring(Auth.CompAuth)\n| order by Messages desc",
+              "size": 0,
+              "title": "Sender authentication",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Messages",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  },
+                  {
+                    "columnMatch": "WithThreat",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "redBright"
+                    }
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 50,
+                "labelSettings": [
+                  {
+                    "columnId": "CompAuth",
+                    "label": "Composite"
+                  },
+                  {
+                    "columnId": "WithThreat",
+                    "label": "With a threat"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "50",
+            "name": "people-and-senders-sender-authentication",
+            "id": "5bdfe8b0-26c4-5814-bc4d-8d836b2c3d0c"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "EmailEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{Direction}\" == \"All\" or EmailDirection == \"{Direction}\"\n| where isnotempty(ThreatTypes)\n| where toint(IsFirstContact) == 1\n| summarize Messages = count(), Recipients = dcount(RecipientEmailAddress), Delivered = countif(DeliveryAction == \"Delivered\"),\n    LastSeen = max(Timestamp) by SenderFromAddress, ThreatTypes\n| top 100 by Messages",
+              "size": 0,
+              "title": "New senders that sent a threat",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "No first-time senders sent a threat in this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Messages",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  },
+                  {
+                    "columnMatch": "Delivered",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "redBright"
+                    }
+                  },
+                  {
+                    "columnMatch": "LastSeen",
+                    "formatter": 6
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 100,
+                "labelSettings": [
+                  {
+                    "columnId": "SenderFromAddress",
+                    "label": "Sender"
+                  },
+                  {
+                    "columnId": "ThreatTypes",
+                    "label": "Threat"
+                  },
+                  {
+                    "columnId": "Delivered",
+                    "label": "Delivered anyway"
+                  },
+                  {
+                    "columnId": "LastSeen",
+                    "label": "Last seen"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "100",
+            "name": "people-and-senders-new-senders-that-sent-a-threat",
+            "id": "637b4baa-4573-5b2b-9249-1148fb8cec3e"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "people-and-senders"
+      },
+      "name": "tab-people-and-senders",
+      "id": "0d11fea6-5b1d-58df-a0d8-f5483f891d2a"
+    }
+  ],
+  "isLocked": false,
+  "fallbackResourceIds": [],
+  "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json"
+}

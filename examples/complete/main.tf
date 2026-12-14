@@ -1,19 +1,20 @@
 locals {
-  # A workbook built in HCL, for content a stack works out: here, a line for each team.
+  # A workbook built in HCL, for content a stack works out: here, a line for each team. The document
+  # is the same Notebook/1.0 JSON the portal's workbook editor shows, written as HCL: each item has
+  # a type (1 is text), its content and a name.
   teams = ["Identity", "Endpoint", "Cloud"]
 
   rota = {
-    version = "1.0"
-    title   = "Security operations rota"
+    version = "Notebook/1.0"
     items = [
       for team in local.teams : {
-        type = "text"
-        text = "${team}: today's analyst is in the on-call channel."
+        type    = 1
+        content = { json = "**${team}:** today's analyst is in the on-call channel." }
+        name    = "rota-${lower(team)}"
       }
     ]
-    settings = {
-      showTitle = true
-    }
+    isLocked            = false
+    fallbackResourceIds = []
   }
 
   # A workbook that already exists is taken over by giving its GUID: the first apply replaces its
@@ -24,14 +25,16 @@ locals {
       id   = var.existing_workbook_id
       name = "Incident review"
       content = jsonencode({
-        version = "1.0"
-        title   = "Incident review"
+        version = "Notebook/1.0"
         items = [
           {
-            type = "text"
-            text = "Last week's incidents, by how long each took to close."
+            type    = 1
+            content = { json = "Last week's incidents, by how long each took to close." }
+            name    = "introduction"
           }
         ]
+        isLocked            = false
+        fallbackResourceIds = []
       })
     }
   }

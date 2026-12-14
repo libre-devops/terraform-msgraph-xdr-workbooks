@@ -1,13 +1,168 @@
 {
-  "version": "1.0",
-  "title": "Device triage",
+  "version": "Notebook/1.0",
   "items": [
     {
-      "type": "text",
-      "text": "Start with devices that have an active alert and no recent check-in."
+      "type": 1,
+      "content": {
+        "json": "## Device triage\n\nWhere to look first: how many onboarded devices have a sensor that is not active, and which devices appear in the most alerts."
+      },
+      "name": "guide",
+      "id": "2e571975-242d-56e3-b34f-c32138a88e12"
+    },
+    {
+      "type": 9,
+      "content": {
+        "version": "KqlParameterItem/1.0",
+        "parameters": [
+          {
+            "version": "KqlParameterItem/1.0",
+            "name": "TimeRange",
+            "label": "Time range",
+            "type": 4,
+            "isRequired": true,
+            "isGlobal": true,
+            "typeSettings": {
+              "selectableValues": [
+                {
+                  "durationMs": 3600000
+                },
+                {
+                  "durationMs": 14400000
+                },
+                {
+                  "durationMs": 43200000
+                },
+                {
+                  "durationMs": 86400000
+                },
+                {
+                  "durationMs": 172800000
+                },
+                {
+                  "durationMs": 259200000
+                },
+                {
+                  "durationMs": 604800000
+                },
+                {
+                  "durationMs": 1209600000
+                },
+                {
+                  "durationMs": 2592000000
+                }
+              ],
+              "allowCustom": true
+            },
+            "timeContext": {
+              "durationMs": 86400000
+            },
+            "value": {
+              "durationMs": 604800000
+            },
+            "id": "1eccdf68-a126-51fc-ab23-a45a44bf6174"
+          }
+        ],
+        "style": "pills"
+      },
+      "name": "parameters",
+      "id": "801a785c-96ca-5699-a76d-068413f65c5d"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "DeviceInfo\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| summarize arg_max(Timestamp, OnboardingStatus, SensorHealthState) by DeviceId\n| where OnboardingStatus == \"Onboarded\"\n| summarize\n    M1 = count(),\n    M2 = countif(SensorHealthState != \"Active\")\n| project Metrics = pack_array(\n        bag_pack(\"Order\", 1, \"Metric\", \"Onboarded\", \"Value\", M1),\n        bag_pack(\"Order\", 2, \"Metric\", \"Sensor not active\", \"Value\", M2))\n| mv-expand Metrics\n| project Order = toint(Metrics.Order), Metric = tostring(Metrics.Metric), Value = tolong(Metrics.Value)\n| order by Order asc",
+        "size": 4,
+        "title": "Onboarded devices",
+        "showAnalytics": true,
+        "timeContext": {
+          "durationMs": 0
+        },
+        "timeContextFromParameter": "TimeRange",
+        "queryType": "advancedHunting",
+        "visualization": "tiles",
+        "noDataMessage": "Nothing to show for this time range.",
+        "noDataMessageStyle": 3,
+        "tileSettings": {
+          "titleContent": {
+            "columnMatch": "Metric",
+            "formatter": 1
+          },
+          "leftContent": {
+            "columnMatch": "Value",
+            "formatter": 12,
+            "formatOptions": {
+              "palette": "auto"
+            },
+            "numberFormat": {
+              "unit": 17,
+              "options": {
+                "style": "decimal",
+                "maximumFractionDigits": 1
+              }
+            }
+          },
+          "showBorder": true,
+          "sortCriteriaField": "Order",
+          "sortOrderField": 1
+        }
+      },
+      "customWidth": "100",
+      "name": "onboarded-devices",
+      "id": "b0327d07-3402-5b9b-b1f6-b7a6382daf86"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "AlertEvidence\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where EntityType == \"Machine\" and isnotempty(DeviceName)\n| summarize Alerts = dcount(AlertId), Latest = max(Timestamp) by DeviceName\n| top 25 by Alerts",
+        "size": 0,
+        "title": "Devices in the most alerts",
+        "showAnalytics": true,
+        "timeContext": {
+          "durationMs": 0
+        },
+        "timeContextFromParameter": "TimeRange",
+        "queryType": "advancedHunting",
+        "visualization": "table",
+        "noDataMessage": "Nothing to show for this time range.",
+        "noDataMessageStyle": 3,
+        "gridSettings": {
+          "formatters": [
+            {
+              "columnMatch": "Alerts",
+              "formatter": 4,
+              "formatOptions": {
+                "min": 0,
+                "palette": "blue"
+              }
+            },
+            {
+              "columnMatch": "Latest",
+              "formatter": 6
+            }
+          ],
+          "filter": true,
+          "rowLimit": 25,
+          "labelSettings": [
+            {
+              "columnId": "DeviceName",
+              "label": "Device"
+            },
+            {
+              "columnId": "Latest",
+              "label": "Latest alert"
+            }
+          ]
+        },
+        "showExportToExcel": true
+      },
+      "customWidth": "100",
+      "name": "devices-in-the-most-alerts",
+      "id": "aa7232c2-3def-5d01-9558-9f65dee9b97f"
     }
   ],
-  "settings": {
-    "showTitle": true
-  }
+  "isLocked": false,
+  "fallbackResourceIds": [],
+  "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json"
 }

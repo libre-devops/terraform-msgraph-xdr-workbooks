@@ -1,14 +1,22 @@
 {
-  "version": "1.0",
-  "title": "Sign-in review",
+  "version": "Notebook/1.0",
   "items": [
     {
-      "type": "text",
-      "text": "Risky sign-ins in the last day."
+      "type": 1,
+      "content": {
+        "json": "Risky sign-ins in the last day."
+      },
+      "name": "risky-sign-ins"
     },
     {
-      "type": "text",
-      "text": "Accounts with more than one country in an hour."
+      "type": 1,
+      "content": {
+        "json": "Accounts with more than one country in an hour."
+      },
+      "name": "several-countries"
     }
-  ]
+  ],
+  "isLocked": false,
+  "fallbackResourceIds": [],
+  "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json"
 }

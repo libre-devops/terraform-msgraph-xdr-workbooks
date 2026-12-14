@@ -1,0 +1,1082 @@
+{
+  "version": "Notebook/1.0",
+  "items": [
+    {
+      "type": 1,
+      "content": {
+        "json": "## Cloud app activity",
+        "style": "upsell"
+      },
+      "name": "title",
+      "id": "d738b2fd-96e2-5472-ba34-da2c04477081"
+    },
+    {
+      "type": 1,
+      "content": {
+        "json": "What people and administrators do in Microsoft 365 and connected cloud apps: how much, in which apps, by which admins, from where, and which applications were given consent or new credentials.\n\n**Data:** Microsoft Defender XDR advanced hunting (`CloudAppEvents`). Needs Microsoft Defender for Cloud Apps with its app connectors. Each person sees only the data their own role allows.\n\n**Version:** 1.0.0 | **Owner:** name your team here | **Next review:** set a date"
+      },
+      "name": "about",
+      "id": "56081a87-3e04-5b9e-82ab-fb2fa9bd1aef"
+    },
+    {
+      "type": 9,
+      "content": {
+        "version": "KqlParameterItem/1.0",
+        "parameters": [
+          {
+            "version": "KqlParameterItem/1.0",
+            "name": "TimeRange",
+            "label": "Time range",
+            "type": 4,
+            "isRequired": true,
+            "isGlobal": true,
+            "typeSettings": {
+              "selectableValues": [
+                {
+                  "durationMs": 3600000
+                },
+                {
+                  "durationMs": 14400000
+                },
+                {
+                  "durationMs": 43200000
+                },
+                {
+                  "durationMs": 86400000
+                },
+                {
+                  "durationMs": 172800000
+                },
+                {
+                  "durationMs": 259200000
+                },
+                {
+                  "durationMs": 604800000
+                },
+                {
+                  "durationMs": 1209600000
+                },
+                {
+                  "durationMs": 2592000000
+                }
+              ],
+              "allowCustom": true
+            },
+            "timeContext": {
+              "durationMs": 86400000
+            },
+            "value": {
+              "durationMs": 86400000
+            },
+            "id": "ac30a32d-582b-5d9d-be0e-56c3e7d5036e"
+          },
+          {
+            "version": "KqlParameterItem/1.0",
+            "name": "Activity",
+            "label": "Activity",
+            "type": 2,
+            "isRequired": true,
+            "typeSettings": {
+              "additionalResourceOptions": [],
+              "showDefault": false
+            },
+            "jsonData": "[{\"value\": \"All\", \"label\": \"All activity\", \"selected\": true}, {\"value\": \"Admin\", \"label\": \"Admin operations only\", \"selected\": false}]",
+            "value": "All",
+            "id": "4ef11745-1c9f-5453-86d4-988e91a480ac"
+          }
+        ],
+        "style": "pills"
+      },
+      "name": "parameters",
+      "id": "f2c8055e-0d58-5d72-b409-e4b55e122f5f"
+    },
+    {
+      "type": 11,
+      "content": {
+        "version": "LinkItem/1.0",
+        "style": "paragraph",
+        "links": [
+          {
+            "cellValue": "https://security.microsoft.com/cloudapps/activity-log",
+            "linkTarget": "Url",
+            "linkLabel": "Activity log",
+            "style": "link",
+            "id": "6a787aea-4c33-526d-abbf-c115a73e88ae"
+          },
+          {
+            "cellValue": "https://security.microsoft.com/cloudapps/app-governance",
+            "linkTarget": "Url",
+            "linkLabel": "App governance",
+            "style": "link",
+            "id": "94627154-d68d-5c25-b139-d9725eda457c"
+          },
+          {
+            "cellValue": "https://security.microsoft.com/v2/advanced-hunting",
+            "linkTarget": "Url",
+            "linkLabel": "Advanced hunting",
+            "style": "link",
+            "id": "f895dce5-dfd8-513b-be4b-43d58a1a0921"
+          }
+        ]
+      },
+      "name": "portal-links",
+      "id": "11bd3c21-0813-59ef-8d61-9b4386478fb8"
+    },
+    {
+      "type": 11,
+      "content": {
+        "version": "LinkItem/1.0",
+        "style": "tabs",
+        "links": [
+          {
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Overview",
+            "subTarget": "overview",
+            "style": "link",
+            "id": "0589b3f4-b0a7-5774-903c-66369886149d"
+          },
+          {
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Admin activity",
+            "subTarget": "admin-activity",
+            "style": "link",
+            "id": "5071f914-5304-5455-b96f-99a05d8274d0"
+          },
+          {
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Unusual access",
+            "subTarget": "unusual-access",
+            "style": "link",
+            "id": "84624782-5a41-5824-902f-41230e049c44"
+          },
+          {
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Applications and consent",
+            "subTarget": "applications-and-consent",
+            "style": "link",
+            "id": "0dec903d-8fbc-512a-bbf1-7dc4b790e993"
+          }
+        ]
+      },
+      "name": "tabs",
+      "id": "14f4958b-5e4f-538d-8bd2-79e6857a14aa"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 1,
+            "content": {
+              "json": "Everything Defender for Cloud Apps recorded, which for a large tenant is a great deal: this workbook opens on the last day for that reason. Widen the time range once you know what you are looking for."
+            },
+            "name": "overview-guide",
+            "id": "a9a10288-ecbc-5315-801f-31f4a971d46e"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "CloudAppEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{Activity}\" == \"All\" or IsAdminOperation\n| summarize\n    M1 = count(),\n    M2 = dcount(AccountObjectId),\n    M3 = dcount(Application),\n    M4 = countif(IsAdminOperation),\n    M5 = countif(IsAnonymousProxy),\n    M6 = countif(IsExternalUser),\n    M7 = countif(IsImpersonated),\n    M8 = dcount(CountryCode)\n| project Metrics = pack_array(\n        bag_pack(\"Order\", 1, \"Metric\", \"Activities\", \"Value\", M1),\n        bag_pack(\"Order\", 2, \"Metric\", \"Accounts\", \"Value\", M2),\n        bag_pack(\"Order\", 3, \"Metric\", \"Applications\", \"Value\", M3),\n        bag_pack(\"Order\", 4, \"Metric\", \"Admin operations\", \"Value\", M4),\n        bag_pack(\"Order\", 5, \"Metric\", \"Through an anonymous proxy\", \"Value\", M5),\n        bag_pack(\"Order\", 6, \"Metric\", \"By external accounts\", \"Value\", M6),\n        bag_pack(\"Order\", 7, \"Metric\", \"Impersonated\", \"Value\", M7),\n        bag_pack(\"Order\", 8, \"Metric\", \"Countries\", \"Value\", M8))\n| mv-expand Metrics\n| project Order = toint(Metrics.Order), Metric = tostring(Metrics.Metric), Value = tolong(Metrics.Value)\n| order by Order asc",
+              "size": 4,
+              "title": "Activity at a glance",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "tiles",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "tileSettings": {
+                "titleContent": {
+                  "columnMatch": "Metric",
+                  "formatter": 1
+                },
+                "leftContent": {
+                  "columnMatch": "Value",
+                  "formatter": 12,
+                  "formatOptions": {
+                    "palette": "auto"
+                  },
+                  "numberFormat": {
+                    "unit": 17,
+                    "options": {
+                      "style": "decimal",
+                      "maximumFractionDigits": 1
+                    }
+                  }
+                },
+                "showBorder": true,
+                "sortCriteriaField": "Order",
+                "sortOrderField": 1
+              }
+            },
+            "customWidth": "100",
+            "name": "overview-activity-at-a-glance",
+            "id": "f260b8da-2564-5d38-9f60-1ae0e9b7dee7"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "CloudAppEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{Activity}\" == \"All\" or IsAdminOperation\n| make-series Events = count() default = 0 on Timestamp from {TimeRange:start} to {TimeRange:end} step {TimeRange:grain} by Application\n| mv-expand Timestamp to typeof(datetime), Events to typeof(long)",
+              "size": 0,
+              "title": "Activity by application",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "areachart",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "chartSettings": {
+                "xAxis": "Timestamp",
+                "ySettings": {
+                  "min": 0
+                },
+                "yAxis": [
+                  "Events"
+                ],
+                "group": "Application",
+                "createOtherGroup": 10
+              }
+            },
+            "customWidth": "100",
+            "name": "overview-activity-by-application",
+            "id": "f8187d4a-30af-5195-965d-7b6306cea658"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "CloudAppEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{Activity}\" == \"All\" or IsAdminOperation\n| make-series Trend = count() default = 0, AdminSeries = countif(IsAdminOperation) default = 0\n    on Timestamp from {TimeRange:start} to {TimeRange:end} step {TimeRange:grain} by Application\n| extend Activities = tolong(array_sum(Trend)), Admin = tolong(array_sum(AdminSeries))\n| top 50 by Activities\n| project Application, Activities, Trend, Admin",
+              "size": 0,
+              "title": "Applications",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Activities",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  },
+                  {
+                    "columnMatch": "Trend",
+                    "formatter": 9,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  },
+                  {
+                    "columnMatch": "Admin",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange"
+                    }
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 50,
+                "labelSettings": [
+                  {
+                    "columnId": "Admin",
+                    "label": "Admin operations"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "50",
+            "name": "overview-applications",
+            "id": "18d4eb8d-1cde-5861-85c2-9c320230ad77"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "CloudAppEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{Activity}\" == \"All\" or IsAdminOperation\n| summarize Activities = count(), Accounts = dcount(AccountObjectId) by ActionType, Application\n| top 100 by Activities",
+              "size": 0,
+              "title": "What people did most",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Activities",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  },
+                  {
+                    "columnMatch": "Accounts",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "gray"
+                    }
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 100,
+                "labelSettings": [
+                  {
+                    "columnId": "ActionType",
+                    "label": "Activity"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "50",
+            "name": "overview-what-people-did-most",
+            "id": "d4f26b21-7a9d-525a-847d-a5f44b7d783a"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "overview"
+      },
+      "name": "tab-overview",
+      "id": "678eb395-4323-5054-b4ff-4cf44b7d843a"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 1,
+            "content": {
+              "json": "Operations an administrator performed, whatever the filter above says. An admin active in an application they do not usually touch, or from a country they are not usually in, is worth a question."
+            },
+            "name": "admin-activity-guide",
+            "id": "50a80575-5a41-50d8-8db1-39589c713220"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "CloudAppEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where IsAdminOperation\n| summarize\n    M1 = count(),\n    M2 = dcount(AccountObjectId),\n    M3 = dcount(Application),\n    M4 = dcount(ActionType),\n    M5 = countif(IsAnonymousProxy),\n    M6 = dcount(CountryCode)\n| project Metrics = pack_array(\n        bag_pack(\"Order\", 1, \"Metric\", \"Admin operations\", \"Value\", M1),\n        bag_pack(\"Order\", 2, \"Metric\", \"Admins\", \"Value\", M2),\n        bag_pack(\"Order\", 3, \"Metric\", \"Applications\", \"Value\", M3),\n        bag_pack(\"Order\", 4, \"Metric\", \"Kinds of operation\", \"Value\", M4),\n        bag_pack(\"Order\", 5, \"Metric\", \"Through an anonymous proxy\", \"Value\", M5),\n        bag_pack(\"Order\", 6, \"Metric\", \"Countries\", \"Value\", M6))\n| mv-expand Metrics\n| project Order = toint(Metrics.Order), Metric = tostring(Metrics.Metric), Value = tolong(Metrics.Value)\n| order by Order asc",
+              "size": 4,
+              "title": "Admin activity at a glance",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "tiles",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "tileSettings": {
+                "titleContent": {
+                  "columnMatch": "Metric",
+                  "formatter": 1
+                },
+                "leftContent": {
+                  "columnMatch": "Value",
+                  "formatter": 12,
+                  "formatOptions": {
+                    "palette": "auto"
+                  },
+                  "numberFormat": {
+                    "unit": 17,
+                    "options": {
+                      "style": "decimal",
+                      "maximumFractionDigits": 1
+                    }
+                  }
+                },
+                "showBorder": true,
+                "sortCriteriaField": "Order",
+                "sortOrderField": 1
+              }
+            },
+            "customWidth": "100",
+            "name": "admin-activity-admin-activity-at-a-glance",
+            "id": "e691bab1-b160-5b7a-9362-0fbabd3ae598"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "CloudAppEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where IsAdminOperation\n| make-series Events = count() default = 0 on Timestamp from {TimeRange:start} to {TimeRange:end} step {TimeRange:grain} by Application\n| mv-expand Timestamp to typeof(datetime), Events to typeof(long)",
+              "size": 0,
+              "title": "Admin operations by application",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "barchart",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "chartSettings": {
+                "xAxis": "Timestamp",
+                "ySettings": {
+                  "min": 0
+                },
+                "yAxis": [
+                  "Events"
+                ],
+                "group": "Application",
+                "createOtherGroup": 10
+              }
+            },
+            "customWidth": "50",
+            "name": "admin-activity-admin-operations-by-application",
+            "id": "7c2023a5-6e2a-578e-8965-9ee4df5a12d8"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "CloudAppEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where IsAdminOperation\n| summarize Operations = count(), Admins = dcount(AccountObjectId), Latest = max(Timestamp) by ActionType, Application\n| top 100 by Operations",
+              "size": 0,
+              "title": "Admin operations by kind",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Operations",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange"
+                    }
+                  },
+                  {
+                    "columnMatch": "Admins",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "gray"
+                    }
+                  },
+                  {
+                    "columnMatch": "Latest",
+                    "formatter": 6
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 100,
+                "labelSettings": [
+                  {
+                    "columnId": "ActionType",
+                    "label": "Operation"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "50",
+            "name": "admin-activity-admin-operations-by-kind",
+            "id": "49b2dfad-4b22-57d5-b17e-4e97fc39434f"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "CloudAppEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where IsAdminOperation\n| summarize Operations = count(), Kinds = dcount(ActionType), Applications = make_set(Application, 4),\n    Countries = make_set(CountryCode, 5), Latest = max(Timestamp) by AccountDisplayName, AccountObjectId\n| top 100 by Operations\n| project AccountDisplayName, Operations, Kinds, Applications, Countries, Latest, AccountObjectId",
+              "size": 0,
+              "title": "Admins",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Operations",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange"
+                    }
+                  },
+                  {
+                    "columnMatch": "Kinds",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "gray"
+                    }
+                  },
+                  {
+                    "columnMatch": "Latest",
+                    "formatter": 6
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 100,
+                "labelSettings": [
+                  {
+                    "columnId": "AccountDisplayName",
+                    "label": "Admin"
+                  },
+                  {
+                    "columnId": "Kinds",
+                    "label": "Kinds of operation"
+                  },
+                  {
+                    "columnId": "AccountObjectId",
+                    "label": "Object id"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "100",
+            "name": "admin-activity-admins",
+            "id": "e35cd385-3771-5542-85d9-4cc67bd485e1"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "admin-activity"
+      },
+      "name": "tab-admin-activity",
+      "id": "6a022749-0527-545f-aec0-90c26aecd19a"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 1,
+            "content": {
+              "json": "Activity that arrived in an unusual way: through an anonymous proxy, from an external account, or with something Defender for Cloud Apps marks as uncommon for that person. None of it is proof of anything; all of it is where an investigation into an account usually starts."
+            },
+            "name": "unusual-access-guide",
+            "id": "8b00e812-5251-54ed-ad70-557f91061772"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "CloudAppEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{Activity}\" == \"All\" or IsAdminOperation\n| where IsAnonymousProxy\n| summarize Activities = count(), Applications = make_set(Application, 4), Latest = max(Timestamp)\n    by AccountDisplayName, IPAddress, CountryCode\n| top 100 by Activities",
+              "size": 0,
+              "title": "Through an anonymous proxy",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "No activity came through an anonymous proxy in this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Activities",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "redBright"
+                    }
+                  },
+                  {
+                    "columnMatch": "Latest",
+                    "formatter": 6
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 100,
+                "labelSettings": [
+                  {
+                    "columnId": "AccountDisplayName",
+                    "label": "Account"
+                  },
+                  {
+                    "columnId": "IPAddress",
+                    "label": "Address"
+                  },
+                  {
+                    "columnId": "CountryCode",
+                    "label": "Country"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "50",
+            "name": "unusual-access-through-an-anonymous-proxy",
+            "id": "dfb8d240-4b10-51ac-bab1-37b65d403c46"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "CloudAppEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{Activity}\" == \"All\" or IsAdminOperation\n| where array_length(UncommonForUser) > 0\n| mv-expand Attribute = UncommonForUser to typeof(string)\n| where isnotempty(Attribute)\n| summarize Activities = count(), Accounts = dcount(AccountObjectId), Examples = make_set(ActionType, 3) by Attribute\n| order by Activities desc",
+              "size": 0,
+              "title": "Uncommon for the person",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "Nothing was marked as uncommon in this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Activities",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange"
+                    }
+                  },
+                  {
+                    "columnMatch": "Accounts",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 50,
+                "labelSettings": [
+                  {
+                    "columnId": "Attribute",
+                    "label": "What was uncommon"
+                  },
+                  {
+                    "columnId": "Examples",
+                    "label": "Example activities"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "50",
+            "name": "unusual-access-uncommon-for-the-person",
+            "id": "dbd18711-5e7e-57a4-8a2f-4237d8a1511a"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "CloudAppEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{Activity}\" == \"All\" or IsAdminOperation\n| where isnotempty(CountryCode)\n| summarize Activities = count(), Accounts = dcount(AccountObjectId), Admin = countif(IsAdminOperation),\n    Latest = max(Timestamp) by CountryCode\n| top 50 by Activities",
+              "size": 0,
+              "title": "Countries",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Activities",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  },
+                  {
+                    "columnMatch": "Accounts",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "gray"
+                    }
+                  },
+                  {
+                    "columnMatch": "Admin",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange"
+                    }
+                  },
+                  {
+                    "columnMatch": "Latest",
+                    "formatter": 6
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 50,
+                "labelSettings": [
+                  {
+                    "columnId": "CountryCode",
+                    "label": "Country"
+                  },
+                  {
+                    "columnId": "Admin",
+                    "label": "Admin operations"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "50",
+            "name": "unusual-access-countries",
+            "id": "03139fd0-a229-526f-b64e-9df0d2b154ac"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "CloudAppEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{Activity}\" == \"All\" or IsAdminOperation\n| where IsExternalUser\n| summarize Activities = count(), Kinds = make_set(ActionType, 4), Latest = max(Timestamp) by AccountDisplayName, Application\n| top 100 by Activities",
+              "size": 0,
+              "title": "External accounts",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "No external account was active in this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Activities",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  },
+                  {
+                    "columnMatch": "Latest",
+                    "formatter": 6
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 100,
+                "labelSettings": [
+                  {
+                    "columnId": "AccountDisplayName",
+                    "label": "Account"
+                  },
+                  {
+                    "columnId": "Kinds",
+                    "label": "Example activities"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "50",
+            "name": "unusual-access-external-accounts",
+            "id": "3103b672-042c-5b70-89d3-d713bcb18777"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "unusual-access"
+      },
+      "name": "tab-unusual-access",
+      "id": "e7b594d1-b5e0-500a-adc1-1c5e28d64c6a"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 1,
+            "content": {
+              "json": "Applications being given access: consent, permission grants, new service principals and new credentials on them. An attacker with one account often asks for consent to an application of their own, or adds a secret to an existing one, to keep access after the password changes. These tables ignore the filter above."
+            },
+            "name": "applications-and-consent-guide",
+            "id": "e1cd98db-6939-54df-bb43-64421e718a39"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "CloudAppEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where ActionType in (\"Consent to application.\", \"Add delegated permission grant.\",\n        \"Add app role assignment to service principal.\", \"Add service principal.\", \"Add service principal credentials.\")\n| make-series Events = count() default = 0 on Timestamp from {TimeRange:start} to {TimeRange:end} step {TimeRange:grain} by ActionType\n| mv-expand Timestamp to typeof(datetime), Events to typeof(long)",
+              "size": 0,
+              "title": "Consent and credential changes",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "barchart",
+              "noDataMessage": "No consent or credential change in this time range.",
+              "noDataMessageStyle": 3,
+              "chartSettings": {
+                "xAxis": "Timestamp",
+                "ySettings": {
+                  "min": 0
+                },
+                "yAxis": [
+                  "Events"
+                ],
+                "group": "ActionType",
+                "createOtherGroup": 10
+              }
+            },
+            "customWidth": "50",
+            "name": "applications-and-consent-consent-and-credential-changes",
+            "id": "05a2dd81-46b9-51df-a4ba-6383d9d40c9d"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "CloudAppEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where ActionType in (\"Consent to application.\", \"Add delegated permission grant.\",\n        \"Add app role assignment to service principal.\", \"Add service principal.\", \"Add service principal credentials.\")\n| summarize Changes = count(), Kinds = make_set(ActionType, 5), Targets = make_set(ObjectName, 4), Latest = max(Timestamp)\n    by AccountDisplayName\n| top 50 by Changes",
+              "size": 0,
+              "title": "Who made them",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "No consent or credential change in this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Changes",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange"
+                    }
+                  },
+                  {
+                    "columnMatch": "Latest",
+                    "formatter": 6
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 50,
+                "labelSettings": [
+                  {
+                    "columnId": "AccountDisplayName",
+                    "label": "Account"
+                  },
+                  {
+                    "columnId": "Kinds",
+                    "label": "Operations"
+                  },
+                  {
+                    "columnId": "Targets",
+                    "label": "Example targets"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "50",
+            "name": "applications-and-consent-who-made-them",
+            "id": "bf26ce79-b79e-5fa5-8631-c4273167abde"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "CloudAppEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where ActionType in (\"Consent to application.\", \"Add delegated permission grant.\",\n        \"Add app role assignment to service principal.\", \"Add service principal.\", \"Add service principal credentials.\")\n| top 250 by Timestamp desc\n| project Timestamp, ActionType, AccountDisplayName, ObjectName, IPAddress, CountryCode",
+              "size": 0,
+              "title": "Latest consent and credential changes",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "No consent or credential change in this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Timestamp",
+                    "formatter": 6
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 250,
+                "labelSettings": [
+                  {
+                    "columnId": "Timestamp",
+                    "label": "Time"
+                  },
+                  {
+                    "columnId": "ActionType",
+                    "label": "Operation"
+                  },
+                  {
+                    "columnId": "AccountDisplayName",
+                    "label": "Account"
+                  },
+                  {
+                    "columnId": "ObjectName",
+                    "label": "Target"
+                  },
+                  {
+                    "columnId": "IPAddress",
+                    "label": "Address"
+                  },
+                  {
+                    "columnId": "CountryCode",
+                    "label": "Country"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "100",
+            "name": "applications-and-consent-latest-consent-and-credential-changes",
+            "id": "47790ef4-be46-507d-b022-ed93a0023c3b"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "CloudAppEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where isnotempty(OAuthAppId)\n| summarize Activities = count(), Kinds = dcount(ActionType), Accounts = dcount(AccountObjectId),\n    Applications = make_set(Application, 3), Countries = make_set(CountryCode, 5), Latest = max(Timestamp) by OAuthAppId\n| top 100 by Activities",
+              "size": 0,
+              "title": "Applications acting through OAuth",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "No activity carried an OAuth application id in this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Activities",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  },
+                  {
+                    "columnMatch": "Kinds",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "gray"
+                    }
+                  },
+                  {
+                    "columnMatch": "Accounts",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "gray"
+                    }
+                  },
+                  {
+                    "columnMatch": "Latest",
+                    "formatter": 6
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 100,
+                "labelSettings": [
+                  {
+                    "columnId": "OAuthAppId",
+                    "label": "Application id"
+                  },
+                  {
+                    "columnId": "Kinds",
+                    "label": "Kinds of activity"
+                  },
+                  {
+                    "columnId": "Applications",
+                    "label": "Used in"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "100",
+            "name": "applications-and-consent-applications-acting-through-oauth",
+            "id": "abb5cd31-4c69-55f6-b0e2-cc024e7c2e32"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "applications-and-consent"
+      },
+      "name": "tab-applications-and-consent",
+      "id": "faaada52-a9ba-527a-a35e-b639ff8559b7"
+    }
+  ],
+  "isLocked": false,
+  "fallbackResourceIds": [],
+  "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json"
+}

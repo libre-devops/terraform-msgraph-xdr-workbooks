@@ -1,0 +1,1249 @@
+{
+  "version": "Notebook/1.0",
+  "items": [
+    {
+      "type": 1,
+      "content": {
+        "json": "## Device health",
+        "style": "upsell"
+      },
+      "name": "title",
+      "id": "460b897a-c5df-58a5-8848-dedd877e6d8c"
+    },
+    {
+      "type": 1,
+      "content": {
+        "json": "The device estate as Microsoft Defender for Endpoint sees it: what is onboarded and what is not, whether the sensor and the antivirus are healthy, and which devices are most exposed.\n\n**Data:** Microsoft Defender XDR advanced hunting (`DeviceInfo`, `DeviceTvmInfoGathering`). Needs Microsoft Defender for Endpoint; the antivirus tab also needs Defender Vulnerability Management. Each person sees only the data their own role allows.\n\n**Version:** 1.0.0 | **Owner:** name your team here | **Next review:** set a date"
+      },
+      "name": "about",
+      "id": "e7c9a43e-bba3-5439-a2de-4fe3df23d691"
+    },
+    {
+      "type": 9,
+      "content": {
+        "version": "KqlParameterItem/1.0",
+        "parameters": [
+          {
+            "version": "KqlParameterItem/1.0",
+            "name": "TimeRange",
+            "label": "Time range",
+            "type": 4,
+            "isRequired": true,
+            "isGlobal": true,
+            "typeSettings": {
+              "selectableValues": [
+                {
+                  "durationMs": 3600000
+                },
+                {
+                  "durationMs": 14400000
+                },
+                {
+                  "durationMs": 43200000
+                },
+                {
+                  "durationMs": 86400000
+                },
+                {
+                  "durationMs": 172800000
+                },
+                {
+                  "durationMs": 259200000
+                },
+                {
+                  "durationMs": 604800000
+                },
+                {
+                  "durationMs": 1209600000
+                },
+                {
+                  "durationMs": 2592000000
+                }
+              ],
+              "allowCustom": true
+            },
+            "timeContext": {
+              "durationMs": 86400000
+            },
+            "value": {
+              "durationMs": 604800000
+            },
+            "id": "f58b148c-4602-5e41-87b3-72d533bad0d2"
+          },
+          {
+            "version": "KqlParameterItem/1.0",
+            "name": "Scope",
+            "label": "Devices",
+            "type": 2,
+            "isRequired": true,
+            "typeSettings": {
+              "additionalResourceOptions": [],
+              "showDefault": false
+            },
+            "jsonData": "[{\"value\": \"Onboarded\", \"label\": \"Onboarded devices\", \"selected\": true}, {\"value\": \"All\", \"label\": \"All devices seen\", \"selected\": false}]",
+            "value": "Onboarded",
+            "id": "fa45e337-ab72-5848-b492-e01c791fe870"
+          }
+        ],
+        "style": "pills"
+      },
+      "name": "parameters",
+      "id": "265ac9fb-0408-5312-9940-26214fb6f9d0"
+    },
+    {
+      "type": 11,
+      "content": {
+        "version": "LinkItem/1.0",
+        "style": "paragraph",
+        "links": [
+          {
+            "cellValue": "https://security.microsoft.com/machines",
+            "linkTarget": "Url",
+            "linkLabel": "Device inventory",
+            "style": "link",
+            "id": "11a7c49e-16a0-539e-b406-d3663882e1e9"
+          },
+          {
+            "cellValue": "https://security.microsoft.com/securitysettings/endpoints/onboarding",
+            "linkTarget": "Url",
+            "linkLabel": "Onboarding",
+            "style": "link",
+            "id": "84f2057e-2a7b-5715-8856-a7e1a7e4f1e9"
+          },
+          {
+            "cellValue": "https://security.microsoft.com/security-recommendations",
+            "linkTarget": "Url",
+            "linkLabel": "Security recommendations",
+            "style": "link",
+            "id": "966ae6c7-624e-5cd5-bace-16cb62f438a7"
+          }
+        ]
+      },
+      "name": "portal-links",
+      "id": "ce60b0b7-3a7b-5ec0-b97d-b9a34a49a7a1"
+    },
+    {
+      "type": 11,
+      "content": {
+        "version": "LinkItem/1.0",
+        "style": "tabs",
+        "links": [
+          {
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Estate",
+            "subTarget": "estate",
+            "style": "link",
+            "id": "447b0158-45ca-53d9-838f-f10d464df613"
+          },
+          {
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Sensor health",
+            "subTarget": "sensor-health",
+            "style": "link",
+            "id": "86656797-7fda-5743-884b-ef8f9935461a"
+          },
+          {
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Antivirus",
+            "subTarget": "antivirus",
+            "style": "link",
+            "id": "f0bf8386-fbe4-52ce-bdf9-539f37bb79aa"
+          },
+          {
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Exposure",
+            "subTarget": "exposure",
+            "style": "link",
+            "id": "36f87f96-a89a-5fcc-b910-baf70ac5140a"
+          }
+        ]
+      },
+      "name": "tabs",
+      "id": "85facd96-19f4-50e5-88d1-67053829899a"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 1,
+            "content": {
+              "json": "Each device once, as it last reported in the time range. The filter above starts on onboarded devices; switch it to **All devices seen** to include what device discovery found on the network but nobody has onboarded."
+            },
+            "name": "estate-guide",
+            "id": "93088413-b8a4-5969-b46a-a8fddd6a7d18"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "DeviceInfo\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| summarize arg_max(Timestamp, DeviceName, OSPlatform, OSVersionInfo, OSBuild, DeviceType, OnboardingStatus,\n        SensorHealthState, ExposureLevel, IsInternetFacing, ClientVersion, MachineGroup, PublicIP, Vendor, Model) by DeviceId\n| where \"{Scope}\" == \"All\" or OnboardingStatus == \"Onboarded\"\n| summarize\n    M1 = count(),\n    M2 = countif(OnboardingStatus == \"Onboarded\"),\n    M3 = countif(OnboardingStatus == \"Can be onboarded\"),\n    M4 = countif(DeviceType == \"Server\"),\n    M5 = countif(IsInternetFacing),\n    M6 = countif(ExposureLevel == \"High\"),\n    M7 = countif(OnboardingStatus == \"Onboarded\" and SensorHealthState != \"Active\")\n| project Metrics = pack_array(\n        bag_pack(\"Order\", 1, \"Metric\", \"Devices\", \"Value\", M1),\n        bag_pack(\"Order\", 2, \"Metric\", \"Onboarded\", \"Value\", M2),\n        bag_pack(\"Order\", 3, \"Metric\", \"Can be onboarded\", \"Value\", M3),\n        bag_pack(\"Order\", 4, \"Metric\", \"Servers\", \"Value\", M4),\n        bag_pack(\"Order\", 5, \"Metric\", \"Internet facing\", \"Value\", M5),\n        bag_pack(\"Order\", 6, \"Metric\", \"High exposure\", \"Value\", M6),\n        bag_pack(\"Order\", 7, \"Metric\", \"Sensor not active\", \"Value\", M7))\n| mv-expand Metrics\n| project Order = toint(Metrics.Order), Metric = tostring(Metrics.Metric), Value = tolong(Metrics.Value)\n| order by Order asc",
+              "size": 4,
+              "title": "Devices at a glance",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "tiles",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "tileSettings": {
+                "titleContent": {
+                  "columnMatch": "Metric",
+                  "formatter": 1
+                },
+                "leftContent": {
+                  "columnMatch": "Value",
+                  "formatter": 12,
+                  "formatOptions": {
+                    "palette": "auto"
+                  },
+                  "numberFormat": {
+                    "unit": 17,
+                    "options": {
+                      "style": "decimal",
+                      "maximumFractionDigits": 1
+                    }
+                  }
+                },
+                "showBorder": true,
+                "sortCriteriaField": "Order",
+                "sortOrderField": 1
+              }
+            },
+            "customWidth": "100",
+            "name": "estate-devices-at-a-glance",
+            "id": "853e0909-00f4-5a04-a7c6-4c4bd4250b0b"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "DeviceInfo\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| summarize arg_max(Timestamp, DeviceName, OSPlatform, OSVersionInfo, OSBuild, DeviceType, OnboardingStatus,\n        SensorHealthState, ExposureLevel, IsInternetFacing, ClientVersion, MachineGroup, PublicIP, Vendor, Model) by DeviceId\n| where \"{Scope}\" == \"All\" or OnboardingStatus == \"Onboarded\"\n| summarize Devices = count() by OSPlatform = iff(isempty(OSPlatform), \"Not known\", OSPlatform)\n| top 15 by Devices",
+              "size": 0,
+              "title": "Devices by operating system",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "barchart",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "chartSettings": {
+                "xAxis": "OSPlatform",
+                "yAxis": [
+                  "Devices"
+                ],
+                "ySettings": {
+                  "min": 0
+                }
+              }
+            },
+            "customWidth": "50",
+            "name": "estate-devices-by-operating-system",
+            "id": "6787eb6a-fd2e-5e31-9643-3724a5a951e5"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "DeviceInfo\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| summarize arg_max(Timestamp, DeviceName, OSPlatform, OSVersionInfo, OSBuild, DeviceType, OnboardingStatus,\n        SensorHealthState, ExposureLevel, IsInternetFacing, ClientVersion, MachineGroup, PublicIP, Vendor, Model) by DeviceId\n| where \"{Scope}\" == \"All\" or OnboardingStatus == \"Onboarded\"\n| summarize Devices = count() by DeviceType = iff(isempty(DeviceType), \"Not known\", DeviceType), OnboardingStatus",
+              "size": 0,
+              "title": "Devices by type and onboarding",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "barchart",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "chartSettings": {
+                "xAxis": "DeviceType",
+                "yAxis": [
+                  "Devices"
+                ],
+                "ySettings": {
+                  "min": 0
+                },
+                "group": "OnboardingStatus",
+                "createOtherGroup": 10,
+                "seriesLabelSettings": [
+                  {
+                    "seriesName": "Onboarded",
+                    "color": "green"
+                  },
+                  {
+                    "seriesName": "Can be onboarded",
+                    "color": "orange"
+                  },
+                  {
+                    "seriesName": "Unsupported",
+                    "color": "gray"
+                  },
+                  {
+                    "seriesName": "Insufficient info",
+                    "color": "gray"
+                  }
+                ]
+              }
+            },
+            "customWidth": "50",
+            "name": "estate-devices-by-type-and-onboarding",
+            "id": "2071fbdb-39b9-51c6-a2fa-23bda0611c46"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "DeviceInfo\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| summarize arg_max(Timestamp, DeviceName, OSPlatform, OSVersionInfo, OSBuild, DeviceType, OnboardingStatus,\n        SensorHealthState, ExposureLevel, IsInternetFacing, ClientVersion, MachineGroup, PublicIP, Vendor, Model) by DeviceId\n| where \"{Scope}\" == \"All\" or OnboardingStatus == \"Onboarded\"\n| summarize Devices = count() by OSPlatform, OSVersionInfo, OSBuild\n| top 100 by Devices",
+              "size": 0,
+              "title": "Operating system versions",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Devices",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 100,
+                "labelSettings": [
+                  {
+                    "columnId": "OSPlatform",
+                    "label": "Operating system"
+                  },
+                  {
+                    "columnId": "OSVersionInfo",
+                    "label": "Version"
+                  },
+                  {
+                    "columnId": "OSBuild",
+                    "label": "Build"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "50",
+            "name": "estate-operating-system-versions",
+            "id": "33107978-e5c8-5505-8a5f-4419acf3dcbf"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "DeviceInfo\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| summarize arg_max(Timestamp, DeviceName, OSPlatform, OSVersionInfo, OSBuild, DeviceType, OnboardingStatus,\n        SensorHealthState, ExposureLevel, IsInternetFacing, ClientVersion, MachineGroup, PublicIP, Vendor, Model) by DeviceId\n| where \"{Scope}\" == \"All\" or OnboardingStatus == \"Onboarded\"\n| summarize Devices = count(), Servers = countif(DeviceType == \"Server\"), HighExposure = countif(ExposureLevel == \"High\"),\n    SensorNotActive = countif(OnboardingStatus == \"Onboarded\" and SensorHealthState != \"Active\")\n    by MachineGroup = iff(isempty(MachineGroup), \"No group\", MachineGroup)\n| order by Devices desc",
+              "size": 0,
+              "title": "Device groups",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Devices",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  },
+                  {
+                    "columnMatch": "HighExposure",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "redBright"
+                    }
+                  },
+                  {
+                    "columnMatch": "SensorNotActive",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange"
+                    }
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 100,
+                "labelSettings": [
+                  {
+                    "columnId": "MachineGroup",
+                    "label": "Device group"
+                  },
+                  {
+                    "columnId": "HighExposure",
+                    "label": "High exposure"
+                  },
+                  {
+                    "columnId": "SensorNotActive",
+                    "label": "Sensor not active"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "50",
+            "name": "estate-device-groups",
+            "id": "d2230600-bfa9-5eec-ba92-45f3c7f2c334"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "estate"
+      },
+      "name": "tab-estate",
+      "id": "0e0e849c-ac04-59af-ab3a-5fb3bcad579c"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 1,
+            "content": {
+              "json": "Onboarded devices whose sensor is not reporting as it should. A device that has gone quiet is not protected and not visible: it may be switched off, rebuilt, or cut off from the service. Use a time range of seven days or more here, or a device that is simply off for the weekend looks lost."
+            },
+            "name": "sensor-health-guide",
+            "id": "dd2f307e-826a-5ce7-8164-a1bb7fbc5272"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "DeviceInfo\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| summarize arg_max(Timestamp, DeviceName, OSPlatform, OSVersionInfo, OSBuild, DeviceType, OnboardingStatus,\n        SensorHealthState, ExposureLevel, IsInternetFacing, ClientVersion, MachineGroup, PublicIP, Vendor, Model) by DeviceId\n| where OnboardingStatus == \"Onboarded\"\n| summarize Devices = count() by SensorHealthState = iff(isempty(SensorHealthState), \"Not reported\", SensorHealthState), OSPlatform",
+              "size": 0,
+              "title": "Sensor state by operating system",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "barchart",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "chartSettings": {
+                "xAxis": "SensorHealthState",
+                "yAxis": [
+                  "Devices"
+                ],
+                "ySettings": {
+                  "min": 0
+                },
+                "group": "OSPlatform",
+                "createOtherGroup": 10
+              }
+            },
+            "customWidth": "50",
+            "name": "sensor-health-sensor-state-by-operating-system",
+            "id": "95cd2d82-748d-5e6b-a570-1fb85c51f7fd"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "DeviceInfo\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| summarize arg_max(Timestamp, DeviceName, OSPlatform, OSVersionInfo, OSBuild, DeviceType, OnboardingStatus,\n        SensorHealthState, ExposureLevel, IsInternetFacing, ClientVersion, MachineGroup, PublicIP, Vendor, Model) by DeviceId\n| where OnboardingStatus == \"Onboarded\"\n| where isnotempty(ClientVersion)\n| summarize Devices = count() by OSPlatform, ClientVersion\n| top 50 by Devices",
+              "size": 0,
+              "title": "Sensor versions",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Devices",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 50,
+                "labelSettings": [
+                  {
+                    "columnId": "OSPlatform",
+                    "label": "Operating system"
+                  },
+                  {
+                    "columnId": "ClientVersion",
+                    "label": "Sensor version"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "50",
+            "name": "sensor-health-sensor-versions",
+            "id": "6f930527-c88c-5780-8b13-f179c74719a0"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "DeviceInfo\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| summarize arg_max(Timestamp, DeviceName, OSPlatform, OSVersionInfo, OSBuild, DeviceType, OnboardingStatus,\n        SensorHealthState, ExposureLevel, IsInternetFacing, ClientVersion, MachineGroup, PublicIP, Vendor, Model) by DeviceId\n| where OnboardingStatus == \"Onboarded\"\n| where SensorHealthState != \"Active\"\n| top 250 by Timestamp asc\n| project DeviceName, OSPlatform, SensorHealthState, LastReport = Timestamp, ClientVersion, MachineGroup",
+              "size": 0,
+              "title": "Devices whose sensor is not active",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "Every onboarded device has an active sensor.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "LastReport",
+                    "formatter": 6
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 250,
+                "labelSettings": [
+                  {
+                    "columnId": "DeviceName",
+                    "label": "Device"
+                  },
+                  {
+                    "columnId": "OSPlatform",
+                    "label": "Operating system"
+                  },
+                  {
+                    "columnId": "SensorHealthState",
+                    "label": "Sensor state"
+                  },
+                  {
+                    "columnId": "LastReport",
+                    "label": "Last report"
+                  },
+                  {
+                    "columnId": "ClientVersion",
+                    "label": "Sensor version"
+                  },
+                  {
+                    "columnId": "MachineGroup",
+                    "label": "Device group"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "100",
+            "name": "sensor-health-devices-whose-sensor-is-not-active",
+            "id": "757cb5ed-41fe-5c09-85ef-b0355d5aa893"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "DeviceInfo\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| summarize arg_max(Timestamp, DeviceName, OSPlatform, OSVersionInfo, OSBuild, DeviceType, OnboardingStatus,\n        SensorHealthState, ExposureLevel, IsInternetFacing, ClientVersion, MachineGroup, PublicIP, Vendor, Model) by DeviceId\n| where OnboardingStatus == \"Onboarded\"\n| extend DaysQuiet = datetime_diff(\"day\", {TimeRange:end}, Timestamp)\n| where DaysQuiet >= 3\n| top 250 by DaysQuiet\n| project DeviceName, OSPlatform, DaysQuiet, LastReport = Timestamp, SensorHealthState, MachineGroup",
+              "size": 0,
+              "title": "Devices that have gone quiet",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "No onboarded device has been quiet for three days or more.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "DaysQuiet",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange"
+                    }
+                  },
+                  {
+                    "columnMatch": "LastReport",
+                    "formatter": 6
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 250,
+                "labelSettings": [
+                  {
+                    "columnId": "DeviceName",
+                    "label": "Device"
+                  },
+                  {
+                    "columnId": "OSPlatform",
+                    "label": "Operating system"
+                  },
+                  {
+                    "columnId": "DaysQuiet",
+                    "label": "Days quiet"
+                  },
+                  {
+                    "columnId": "LastReport",
+                    "label": "Last report"
+                  },
+                  {
+                    "columnId": "SensorHealthState",
+                    "label": "Sensor state"
+                  },
+                  {
+                    "columnId": "MachineGroup",
+                    "label": "Device group"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "100",
+            "name": "sensor-health-devices-that-have-gone-quiet",
+            "id": "9aeac68d-40a9-5cad-81cd-8dc516d7ad29"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "sensor-health"
+      },
+      "name": "tab-sensor-health",
+      "id": "fc6be1d2-9d69-5931-a035-d044c851cd4d"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 1,
+            "content": {
+              "json": "Microsoft Defender Antivirus on each device, from the latest vulnerability management assessment, so the time range and the device filter do not apply. The mode names (Active, Passive and so on) follow Microsoft's published hunting queries and not the table reference, which does not list them: check one device against `Get-MpComputerStatus` before you rely on them. A mode this workbook does not know shows as its number."
+            },
+            "name": "antivirus-guide",
+            "id": "68f7f073-e793-5295-8f5f-bc4e1fdda588"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "DeviceTvmInfoGathering\n| summarize arg_max(Timestamp, DeviceName, OSPlatform, LastSeenTime, AdditionalFields) by DeviceId\n| extend Fields = parse_json(tostring(AdditionalFields))\n| extend ModeNumber = tostring(Fields.AvMode)\n| where isnotempty(ModeNumber)\n| extend Mode = case(ModeNumber == \"0\", \"Active\", ModeNumber == \"1\", \"Passive\", ModeNumber == \"2\", \"Disabled\",\n        ModeNumber == \"4\", \"EDR block mode\", ModeNumber == \"5\", \"Passive audit\", strcat(\"Mode \", ModeNumber))\n| extend Signatures = case(tostring(Fields.AvIsSignatureUptoDate) =~ \"true\", \"Up to date\",\n        tostring(Fields.AvIsSignatureUptoDate) =~ \"false\", \"Out of date\", \"Not reported\")\n| extend Engine = case(tostring(Fields.AvIsEngineUptodate) =~ \"true\", \"Up to date\",\n        tostring(Fields.AvIsEngineUptodate) =~ \"false\", \"Out of date\", \"Not reported\")\n| extend Platform = case(tostring(Fields.AvIsPlatformUptodate) =~ \"true\", \"Up to date\",\n        tostring(Fields.AvIsPlatformUptodate) =~ \"false\", \"Out of date\", \"Not reported\")\n| extend SignatureVersion = tostring(Fields.AvSignatureVersion), SignaturesRefreshed = todatetime(Fields.AvSignatureDataRefreshTime)\n| summarize\n    M1 = count(),\n    M2 = countif(Signatures == \"Out of date\"),\n    M3 = countif(Engine == \"Out of date\"),\n    M4 = countif(Platform == \"Out of date\"),\n    M5 = countif(Mode != \"Active\")\n| project Metrics = pack_array(\n        bag_pack(\"Order\", 1, \"Metric\", \"Devices reporting\", \"Value\", M1),\n        bag_pack(\"Order\", 2, \"Metric\", \"Signatures out of date\", \"Value\", M2),\n        bag_pack(\"Order\", 3, \"Metric\", \"Engine out of date\", \"Value\", M3),\n        bag_pack(\"Order\", 4, \"Metric\", \"Platform out of date\", \"Value\", M4),\n        bag_pack(\"Order\", 5, \"Metric\", \"Not in active mode\", \"Value\", M5))\n| mv-expand Metrics\n| project Order = toint(Metrics.Order), Metric = tostring(Metrics.Metric), Value = tolong(Metrics.Value)\n| order by Order asc",
+              "size": 4,
+              "title": "Antivirus at a glance",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 2592000000
+              },
+              "queryType": "advancedHunting",
+              "visualization": "tiles",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "tileSettings": {
+                "titleContent": {
+                  "columnMatch": "Metric",
+                  "formatter": 1
+                },
+                "leftContent": {
+                  "columnMatch": "Value",
+                  "formatter": 12,
+                  "formatOptions": {
+                    "palette": "auto"
+                  },
+                  "numberFormat": {
+                    "unit": 17,
+                    "options": {
+                      "style": "decimal",
+                      "maximumFractionDigits": 1
+                    }
+                  }
+                },
+                "showBorder": true,
+                "sortCriteriaField": "Order",
+                "sortOrderField": 1
+              }
+            },
+            "customWidth": "100",
+            "name": "antivirus-antivirus-at-a-glance",
+            "id": "51cdc660-1237-50d0-8047-cf0f75f16000"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "DeviceTvmInfoGathering\n| summarize arg_max(Timestamp, DeviceName, OSPlatform, LastSeenTime, AdditionalFields) by DeviceId\n| extend Fields = parse_json(tostring(AdditionalFields))\n| extend ModeNumber = tostring(Fields.AvMode)\n| where isnotempty(ModeNumber)\n| extend Mode = case(ModeNumber == \"0\", \"Active\", ModeNumber == \"1\", \"Passive\", ModeNumber == \"2\", \"Disabled\",\n        ModeNumber == \"4\", \"EDR block mode\", ModeNumber == \"5\", \"Passive audit\", strcat(\"Mode \", ModeNumber))\n| extend Signatures = case(tostring(Fields.AvIsSignatureUptoDate) =~ \"true\", \"Up to date\",\n        tostring(Fields.AvIsSignatureUptoDate) =~ \"false\", \"Out of date\", \"Not reported\")\n| extend Engine = case(tostring(Fields.AvIsEngineUptodate) =~ \"true\", \"Up to date\",\n        tostring(Fields.AvIsEngineUptodate) =~ \"false\", \"Out of date\", \"Not reported\")\n| extend Platform = case(tostring(Fields.AvIsPlatformUptodate) =~ \"true\", \"Up to date\",\n        tostring(Fields.AvIsPlatformUptodate) =~ \"false\", \"Out of date\", \"Not reported\")\n| extend SignatureVersion = tostring(Fields.AvSignatureVersion), SignaturesRefreshed = todatetime(Fields.AvSignatureDataRefreshTime)\n| summarize Devices = count() by Mode, OSPlatform",
+              "size": 0,
+              "title": "Antivirus mode by operating system",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 2592000000
+              },
+              "queryType": "advancedHunting",
+              "visualization": "barchart",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "chartSettings": {
+                "xAxis": "Mode",
+                "yAxis": [
+                  "Devices"
+                ],
+                "ySettings": {
+                  "min": 0
+                },
+                "group": "OSPlatform",
+                "createOtherGroup": 10
+              }
+            },
+            "customWidth": "50",
+            "name": "antivirus-antivirus-mode-by-operating-system",
+            "id": "35c80f38-117f-54e7-ac1f-5973c95d1bcb"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "DeviceTvmInfoGathering\n| summarize arg_max(Timestamp, DeviceName, OSPlatform, LastSeenTime, AdditionalFields) by DeviceId\n| extend Fields = parse_json(tostring(AdditionalFields))\n| extend ModeNumber = tostring(Fields.AvMode)\n| where isnotempty(ModeNumber)\n| extend Mode = case(ModeNumber == \"0\", \"Active\", ModeNumber == \"1\", \"Passive\", ModeNumber == \"2\", \"Disabled\",\n        ModeNumber == \"4\", \"EDR block mode\", ModeNumber == \"5\", \"Passive audit\", strcat(\"Mode \", ModeNumber))\n| extend Signatures = case(tostring(Fields.AvIsSignatureUptoDate) =~ \"true\", \"Up to date\",\n        tostring(Fields.AvIsSignatureUptoDate) =~ \"false\", \"Out of date\", \"Not reported\")\n| extend Engine = case(tostring(Fields.AvIsEngineUptodate) =~ \"true\", \"Up to date\",\n        tostring(Fields.AvIsEngineUptodate) =~ \"false\", \"Out of date\", \"Not reported\")\n| extend Platform = case(tostring(Fields.AvIsPlatformUptodate) =~ \"true\", \"Up to date\",\n        tostring(Fields.AvIsPlatformUptodate) =~ \"false\", \"Out of date\", \"Not reported\")\n| extend SignatureVersion = tostring(Fields.AvSignatureVersion), SignaturesRefreshed = todatetime(Fields.AvSignatureDataRefreshTime)\n| where isnotempty(SignatureVersion)\n| summarize Devices = count(), Refreshed = max(SignaturesRefreshed) by SignatureVersion\n| top 30 by Devices",
+              "size": 0,
+              "title": "Signature versions",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 2592000000
+              },
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Devices",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  },
+                  {
+                    "columnMatch": "Refreshed",
+                    "formatter": 6
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 30,
+                "labelSettings": [
+                  {
+                    "columnId": "SignatureVersion",
+                    "label": "Signature version"
+                  },
+                  {
+                    "columnId": "Refreshed",
+                    "label": "Last refreshed"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "50",
+            "name": "antivirus-signature-versions",
+            "id": "9c39b55f-0685-538f-bce5-ce8cf659d898"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "DeviceTvmInfoGathering\n| summarize arg_max(Timestamp, DeviceName, OSPlatform, LastSeenTime, AdditionalFields) by DeviceId\n| extend Fields = parse_json(tostring(AdditionalFields))\n| extend ModeNumber = tostring(Fields.AvMode)\n| where isnotempty(ModeNumber)\n| extend Mode = case(ModeNumber == \"0\", \"Active\", ModeNumber == \"1\", \"Passive\", ModeNumber == \"2\", \"Disabled\",\n        ModeNumber == \"4\", \"EDR block mode\", ModeNumber == \"5\", \"Passive audit\", strcat(\"Mode \", ModeNumber))\n| extend Signatures = case(tostring(Fields.AvIsSignatureUptoDate) =~ \"true\", \"Up to date\",\n        tostring(Fields.AvIsSignatureUptoDate) =~ \"false\", \"Out of date\", \"Not reported\")\n| extend Engine = case(tostring(Fields.AvIsEngineUptodate) =~ \"true\", \"Up to date\",\n        tostring(Fields.AvIsEngineUptodate) =~ \"false\", \"Out of date\", \"Not reported\")\n| extend Platform = case(tostring(Fields.AvIsPlatformUptodate) =~ \"true\", \"Up to date\",\n        tostring(Fields.AvIsPlatformUptodate) =~ \"false\", \"Out of date\", \"Not reported\")\n| extend SignatureVersion = tostring(Fields.AvSignatureVersion), SignaturesRefreshed = todatetime(Fields.AvSignatureDataRefreshTime)\n| where Signatures == \"Out of date\" or Engine == \"Out of date\" or Platform == \"Out of date\" or Mode != \"Active\"\n| top 250 by SignaturesRefreshed asc\n| project DeviceName, OSPlatform, Mode, Signatures, Engine, Platform, SignaturesRefreshed, SignatureVersion, LastSeenTime",
+              "size": 0,
+              "title": "Devices that need attention",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 2592000000
+              },
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "Every device reports current antivirus in active mode.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Signatures",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "colors",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Up to date",
+                          "representation": "green",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Out of date",
+                          "representation": "redBright",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "Default",
+                          "thresholdValue": null,
+                          "representation": null,
+                          "text": "{0}{1}"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "columnMatch": "Engine",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "colors",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Up to date",
+                          "representation": "green",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Out of date",
+                          "representation": "redBright",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "Default",
+                          "thresholdValue": null,
+                          "representation": null,
+                          "text": "{0}{1}"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "columnMatch": "Platform",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "colors",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Up to date",
+                          "representation": "green",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Out of date",
+                          "representation": "redBright",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "Default",
+                          "thresholdValue": null,
+                          "representation": null,
+                          "text": "{0}{1}"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "columnMatch": "SignaturesRefreshed",
+                    "formatter": 6
+                  },
+                  {
+                    "columnMatch": "LastSeenTime",
+                    "formatter": 6
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 250,
+                "labelSettings": [
+                  {
+                    "columnId": "DeviceName",
+                    "label": "Device"
+                  },
+                  {
+                    "columnId": "OSPlatform",
+                    "label": "Operating system"
+                  },
+                  {
+                    "columnId": "SignaturesRefreshed",
+                    "label": "Signatures refreshed"
+                  },
+                  {
+                    "columnId": "SignatureVersion",
+                    "label": "Signature version"
+                  },
+                  {
+                    "columnId": "LastSeenTime",
+                    "label": "Last seen"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "100",
+            "name": "antivirus-devices-that-need-attention",
+            "id": "0e290f54-21d0-5e9a-9449-e2e061ed956e"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "antivirus"
+      },
+      "name": "tab-antivirus",
+      "id": "7feba2f8-ef22-5b73-8343-eff278f5bff7"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 1,
+            "content": {
+              "json": "The devices an attacker reaches first, and the ones Defender cannot see into. Devices that can be onboarded are listed whatever the filter above says: each is a gap in coverage."
+            },
+            "name": "exposure-guide",
+            "id": "4dbcfee0-037e-566c-b391-89d6f92681ba"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "DeviceInfo\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| summarize arg_max(Timestamp, DeviceName, OSPlatform, OSVersionInfo, OSBuild, DeviceType, OnboardingStatus,\n        SensorHealthState, ExposureLevel, IsInternetFacing, ClientVersion, MachineGroup, PublicIP, Vendor, Model) by DeviceId\n| where \"{Scope}\" == \"All\" or OnboardingStatus == \"Onboarded\"\n| where isnotempty(ExposureLevel)\n| summarize Devices = count() by DeviceType = iff(isempty(DeviceType), \"Not known\", DeviceType), ExposureLevel",
+              "size": 0,
+              "title": "Exposure level by device type",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "barchart",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "chartSettings": {
+                "xAxis": "DeviceType",
+                "yAxis": [
+                  "Devices"
+                ],
+                "ySettings": {
+                  "min": 0
+                },
+                "group": "ExposureLevel",
+                "createOtherGroup": 10,
+                "seriesLabelSettings": [
+                  {
+                    "seriesName": "High",
+                    "color": "redBright"
+                  },
+                  {
+                    "seriesName": "Medium",
+                    "color": "orange"
+                  },
+                  {
+                    "seriesName": "Low",
+                    "color": "green"
+                  }
+                ]
+              }
+            },
+            "customWidth": "50",
+            "name": "exposure-exposure-level-by-device-type",
+            "id": "c2d4ddba-df52-523f-bb32-0e485f944af9"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "DeviceInfo\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| summarize arg_max(Timestamp, DeviceName, OSPlatform, OSVersionInfo, OSBuild, DeviceType, OnboardingStatus,\n        SensorHealthState, ExposureLevel, IsInternetFacing, ClientVersion, MachineGroup, PublicIP, Vendor, Model) by DeviceId\n| where OnboardingStatus == \"Can be onboarded\"\n| summarize Devices = count(), Examples = make_set(DeviceName, 3)\n    by OSPlatform = iff(isempty(OSPlatform), \"Not known\", OSPlatform), DeviceType, Vendor\n| order by Devices desc",
+              "size": 0,
+              "title": "Devices that can be onboarded",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "Nothing seen in this time range is waiting to be onboarded.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Devices",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange"
+                    }
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 100,
+                "labelSettings": [
+                  {
+                    "columnId": "OSPlatform",
+                    "label": "Operating system"
+                  },
+                  {
+                    "columnId": "DeviceType",
+                    "label": "Type"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "50",
+            "name": "exposure-devices-that-can-be-onboarded",
+            "id": "47af61f5-0fba-5adc-a9a9-5435939dfac7"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "DeviceInfo\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| summarize arg_max(Timestamp, DeviceName, OSPlatform, OSVersionInfo, OSBuild, DeviceType, OnboardingStatus,\n        SensorHealthState, ExposureLevel, IsInternetFacing, ClientVersion, MachineGroup, PublicIP, Vendor, Model) by DeviceId\n| where \"{Scope}\" == \"All\" or OnboardingStatus == \"Onboarded\"\n| where IsInternetFacing\n| project DeviceName, OSPlatform, DeviceType, ExposureLevel, PublicIP, SensorHealthState, MachineGroup, LastReport = Timestamp\n| order by ExposureLevel asc, DeviceName asc\n| take 250",
+              "size": 0,
+              "title": "Internet-facing devices",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "No device is marked as internet facing.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "ExposureLevel",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "colors",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "==",
+                          "thresholdValue": "High",
+                          "representation": "redBright",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Medium",
+                          "representation": "orange",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Low",
+                          "representation": "green",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "Default",
+                          "thresholdValue": null,
+                          "representation": null,
+                          "text": "{0}{1}"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "columnMatch": "LastReport",
+                    "formatter": 6
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 250,
+                "labelSettings": [
+                  {
+                    "columnId": "DeviceName",
+                    "label": "Device"
+                  },
+                  {
+                    "columnId": "OSPlatform",
+                    "label": "Operating system"
+                  },
+                  {
+                    "columnId": "DeviceType",
+                    "label": "Type"
+                  },
+                  {
+                    "columnId": "ExposureLevel",
+                    "label": "Exposure"
+                  },
+                  {
+                    "columnId": "PublicIP",
+                    "label": "Public address"
+                  },
+                  {
+                    "columnId": "SensorHealthState",
+                    "label": "Sensor state"
+                  },
+                  {
+                    "columnId": "MachineGroup",
+                    "label": "Device group"
+                  },
+                  {
+                    "columnId": "LastReport",
+                    "label": "Last report"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "100",
+            "name": "exposure-internet-facing-devices",
+            "id": "daa60f18-7663-5dfb-9086-f2629aca786c"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "DeviceInfo\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| summarize arg_max(Timestamp, DeviceName, OSPlatform, OSVersionInfo, OSBuild, DeviceType, OnboardingStatus,\n        SensorHealthState, ExposureLevel, IsInternetFacing, ClientVersion, MachineGroup, PublicIP, Vendor, Model) by DeviceId\n| where \"{Scope}\" == \"All\" or OnboardingStatus == \"Onboarded\"\n| where ExposureLevel == \"High\"\n| project DeviceName, OSPlatform, OSVersionInfo, DeviceType, InternetFacing = iff(IsInternetFacing, \"Yes\", \"No\"),\n    SensorHealthState, MachineGroup, LastReport = Timestamp\n| order by InternetFacing desc, DeviceName asc\n| take 250",
+              "size": 0,
+              "title": "High exposure devices",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "No device has a high exposure level.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "InternetFacing",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "colors",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Yes",
+                          "representation": "redBright",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "Default",
+                          "thresholdValue": null,
+                          "representation": null,
+                          "text": "{0}{1}"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "columnMatch": "LastReport",
+                    "formatter": 6
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 250,
+                "labelSettings": [
+                  {
+                    "columnId": "DeviceName",
+                    "label": "Device"
+                  },
+                  {
+                    "columnId": "OSPlatform",
+                    "label": "Operating system"
+                  },
+                  {
+                    "columnId": "OSVersionInfo",
+                    "label": "Version"
+                  },
+                  {
+                    "columnId": "DeviceType",
+                    "label": "Type"
+                  },
+                  {
+                    "columnId": "InternetFacing",
+                    "label": "Internet facing"
+                  },
+                  {
+                    "columnId": "SensorHealthState",
+                    "label": "Sensor state"
+                  },
+                  {
+                    "columnId": "MachineGroup",
+                    "label": "Device group"
+                  },
+                  {
+                    "columnId": "LastReport",
+                    "label": "Last report"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "100",
+            "name": "exposure-high-exposure-devices",
+            "id": "022d9925-1933-595a-bd6e-fba7b4eae6b1"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "exposure"
+      },
+      "name": "tab-exposure",
+      "id": "a2a46c85-e90e-5739-bf14-b9f2b8a860d3"
+    }
+  ],
+  "isLocked": false,
+  "fallbackResourceIds": [],
+  "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json"
+}

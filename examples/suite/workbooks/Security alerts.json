@@ -1,0 +1,1170 @@
+{
+  "version": "Notebook/1.0",
+  "items": [
+    {
+      "type": 1,
+      "content": {
+        "json": "## Security alerts",
+        "style": "upsell"
+      },
+      "name": "title",
+      "id": "a0833d11-fa6a-5a6b-9201-12eda9b89f19"
+    },
+    {
+      "type": 1,
+      "content": {
+        "json": "The alerts Microsoft Defender XDR raised: how many, how severe, which product and technique raised them, and which devices, people and files keep turning up.\n\n**Data:** Microsoft Defender XDR advanced hunting (`AlertInfo`, `AlertEvidence`). Each person sees only the data their own role allows.\n\n**Version:** 1.0.0 | **Owner:** name your team here | **Next review:** set a date"
+      },
+      "name": "about",
+      "id": "d16efc59-5868-5be8-86aa-f654f2dc77e3"
+    },
+    {
+      "type": 9,
+      "content": {
+        "version": "KqlParameterItem/1.0",
+        "parameters": [
+          {
+            "version": "KqlParameterItem/1.0",
+            "name": "TimeRange",
+            "label": "Time range",
+            "type": 4,
+            "isRequired": true,
+            "isGlobal": true,
+            "typeSettings": {
+              "selectableValues": [
+                {
+                  "durationMs": 3600000
+                },
+                {
+                  "durationMs": 14400000
+                },
+                {
+                  "durationMs": 43200000
+                },
+                {
+                  "durationMs": 86400000
+                },
+                {
+                  "durationMs": 172800000
+                },
+                {
+                  "durationMs": 259200000
+                },
+                {
+                  "durationMs": 604800000
+                },
+                {
+                  "durationMs": 1209600000
+                },
+                {
+                  "durationMs": 2592000000
+                }
+              ],
+              "allowCustom": true
+            },
+            "timeContext": {
+              "durationMs": 86400000
+            },
+            "value": {
+              "durationMs": 604800000
+            },
+            "id": "cd76257e-393f-5d17-ab3b-5a4ec881858a"
+          },
+          {
+            "version": "KqlParameterItem/1.0",
+            "name": "Severity",
+            "label": "Severity",
+            "type": 2,
+            "isRequired": true,
+            "typeSettings": {
+              "additionalResourceOptions": [],
+              "showDefault": false
+            },
+            "jsonData": "[{\"value\": \"All\", \"label\": \"All severities\", \"selected\": true}, {\"value\": \"High\", \"label\": \"High\", \"selected\": false}, {\"value\": \"Medium\", \"label\": \"Medium\", \"selected\": false}, {\"value\": \"Low\", \"label\": \"Low\", \"selected\": false}, {\"value\": \"Informational\", \"label\": \"Informational\", \"selected\": false}]",
+            "value": "All",
+            "id": "8a6fc99c-fcd3-5e3f-a860-cd9abe51e9d9"
+          }
+        ],
+        "style": "pills"
+      },
+      "name": "parameters",
+      "id": "e766f227-675d-5502-bb52-9091851edcd3"
+    },
+    {
+      "type": 11,
+      "content": {
+        "version": "LinkItem/1.0",
+        "style": "paragraph",
+        "links": [
+          {
+            "cellValue": "https://security.microsoft.com/incidents",
+            "linkTarget": "Url",
+            "linkLabel": "Incidents",
+            "style": "link",
+            "id": "a7d23f08-e56f-5625-88de-55d0449df7e8"
+          },
+          {
+            "cellValue": "https://security.microsoft.com/alerts",
+            "linkTarget": "Url",
+            "linkLabel": "Alerts",
+            "style": "link",
+            "id": "e9911b48-4f42-59b0-9f61-78ec706074ae"
+          },
+          {
+            "cellValue": "https://security.microsoft.com/v2/advanced-hunting",
+            "linkTarget": "Url",
+            "linkLabel": "Advanced hunting",
+            "style": "link",
+            "id": "3d22dd5c-ecf5-5802-9a9c-cb46e01b336e"
+          }
+        ]
+      },
+      "name": "portal-links",
+      "id": "f8dc916d-ebed-5362-93bb-78eb3dcb63f6"
+    },
+    {
+      "type": 11,
+      "content": {
+        "version": "LinkItem/1.0",
+        "style": "tabs",
+        "links": [
+          {
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Overview",
+            "subTarget": "overview",
+            "style": "link",
+            "id": "bad90f3f-2d11-55fd-89a6-d2158b00a2e4"
+          },
+          {
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Detection sources",
+            "subTarget": "detection-sources",
+            "style": "link",
+            "id": "409d42ec-b7af-5798-8fd2-00dd1dc77696"
+          },
+          {
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Techniques",
+            "subTarget": "techniques",
+            "style": "link",
+            "id": "d2330637-f440-5380-bda4-7052cf354e29"
+          },
+          {
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Devices, people and files",
+            "subTarget": "devices-people-and-files",
+            "style": "link",
+            "id": "a3adfd04-3dd2-5824-877b-fabcc9fbf6aa"
+          },
+          {
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Latest alerts",
+            "subTarget": "latest-alerts",
+            "style": "link",
+            "id": "31063f96-0146-5628-9075-18c76413d50e"
+          }
+        ]
+      },
+      "name": "tabs",
+      "id": "87b4ef8a-f939-5a2d-ab98-07cf684ddc58"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 1,
+            "content": {
+              "json": "Every alert in the time range, counted once however many times it was updated. A rise in **High** with no rise in **Different alert titles** usually means one noisy rule, not a wider attack: the table at the bottom shows which."
+            },
+            "name": "overview-guide",
+            "id": "049dfb27-d61f-5d37-9e52-85f6b5f09491"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "AlertInfo\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{Severity}\" == \"All\" or Severity == \"{Severity}\"\n| summarize arg_max(Timestamp, Title, Category, Severity, ServiceSource, DetectionSource, AttackTechniques) by AlertId\n| summarize\n    M1 = count(),\n    M2 = countif(Severity == \"High\"),\n    M3 = countif(Severity == \"Medium\"),\n    M4 = countif(Severity == \"Low\"),\n    M5 = countif(Severity == \"Informational\"),\n    M6 = dcount(Title),\n    M7 = dcount(ServiceSource)\n| project Metrics = pack_array(\n        bag_pack(\"Order\", 1, \"Metric\", \"Alerts\", \"Value\", M1),\n        bag_pack(\"Order\", 2, \"Metric\", \"High\", \"Value\", M2),\n        bag_pack(\"Order\", 3, \"Metric\", \"Medium\", \"Value\", M3),\n        bag_pack(\"Order\", 4, \"Metric\", \"Low\", \"Value\", M4),\n        bag_pack(\"Order\", 5, \"Metric\", \"Informational\", \"Value\", M5),\n        bag_pack(\"Order\", 6, \"Metric\", \"Different alert titles\", \"Value\", M6),\n        bag_pack(\"Order\", 7, \"Metric\", \"Products raising alerts\", \"Value\", M7))\n| mv-expand Metrics\n| project Order = toint(Metrics.Order), Metric = tostring(Metrics.Metric), Value = tolong(Metrics.Value)\n| order by Order asc",
+              "size": 4,
+              "title": "Alerts at a glance",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "tiles",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "tileSettings": {
+                "titleContent": {
+                  "columnMatch": "Metric",
+                  "formatter": 1
+                },
+                "leftContent": {
+                  "columnMatch": "Value",
+                  "formatter": 12,
+                  "formatOptions": {
+                    "palette": "auto"
+                  },
+                  "numberFormat": {
+                    "unit": 17,
+                    "options": {
+                      "style": "decimal",
+                      "maximumFractionDigits": 1
+                    }
+                  }
+                },
+                "showBorder": true,
+                "sortCriteriaField": "Order",
+                "sortOrderField": 1
+              }
+            },
+            "customWidth": "100",
+            "name": "overview-alerts-at-a-glance",
+            "id": "c21ae44f-4080-592c-a8ae-d40360e092a4"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "AlertInfo\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{Severity}\" == \"All\" or Severity == \"{Severity}\"\n| summarize arg_max(Timestamp, Title, Category, Severity, ServiceSource, DetectionSource, AttackTechniques) by AlertId\n| make-series Events = count() default = 0 on Timestamp from {TimeRange:start} to {TimeRange:end} step {TimeRange:grain} by Severity\n| mv-expand Timestamp to typeof(datetime), Events to typeof(long)",
+              "size": 0,
+              "title": "Alerts by severity",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "barchart",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "chartSettings": {
+                "xAxis": "Timestamp",
+                "ySettings": {
+                  "min": 0
+                },
+                "yAxis": [
+                  "Events"
+                ],
+                "group": "Severity",
+                "createOtherGroup": 10,
+                "seriesLabelSettings": [
+                  {
+                    "seriesName": "High",
+                    "color": "redBright"
+                  },
+                  {
+                    "seriesName": "Medium",
+                    "color": "orange"
+                  },
+                  {
+                    "seriesName": "Low",
+                    "color": "yellow"
+                  },
+                  {
+                    "seriesName": "Informational",
+                    "color": "gray"
+                  }
+                ]
+              }
+            },
+            "customWidth": "50",
+            "name": "overview-alerts-by-severity",
+            "id": "d2bdeb8f-facb-54d3-8752-e4fc42d15f20"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "AlertInfo\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{Severity}\" == \"All\" or Severity == \"{Severity}\"\n| summarize arg_max(Timestamp, Title, Category, Severity, ServiceSource, DetectionSource, AttackTechniques) by AlertId\n| make-series Events = count() default = 0 on Timestamp from {TimeRange:start} to {TimeRange:end} step {TimeRange:grain} by ServiceSource\n| mv-expand Timestamp to typeof(datetime), Events to typeof(long)",
+              "size": 0,
+              "title": "Alerts by product",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "linechart",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "chartSettings": {
+                "xAxis": "Timestamp",
+                "ySettings": {
+                  "min": 0
+                },
+                "yAxis": [
+                  "Events"
+                ],
+                "group": "ServiceSource",
+                "createOtherGroup": 10
+              }
+            },
+            "customWidth": "50",
+            "name": "overview-alerts-by-product",
+            "id": "8562e39a-8915-5fe0-abf5-1eaa14947804"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "AlertInfo\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{Severity}\" == \"All\" or Severity == \"{Severity}\"\n| summarize arg_max(Timestamp, Title, Category, Severity, ServiceSource, DetectionSource, AttackTechniques) by AlertId\n| make-series Trend = count() default = 0 on Timestamp from {TimeRange:start} to {TimeRange:end} step {TimeRange:grain} by Title, Severity, ServiceSource\n| extend Alerts = tolong(array_sum(Trend))\n| top 50 by Alerts\n| project Title, Severity, ServiceSource, Alerts, Trend",
+              "size": 0,
+              "title": "Most frequent alerts",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Severity",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "colors",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "==",
+                          "thresholdValue": "High",
+                          "representation": "redBright",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Medium",
+                          "representation": "orange",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Low",
+                          "representation": "yellow",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Informational",
+                          "representation": "gray",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "Default",
+                          "thresholdValue": null,
+                          "representation": null,
+                          "text": "{0}{1}"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "columnMatch": "Alerts",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  },
+                  {
+                    "columnMatch": "Trend",
+                    "formatter": 9,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 50,
+                "labelSettings": [
+                  {
+                    "columnId": "Title",
+                    "label": "Alert"
+                  },
+                  {
+                    "columnId": "ServiceSource",
+                    "label": "Product"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "100",
+            "name": "overview-most-frequent-alerts",
+            "id": "41d10330-1d2f-50d6-84ca-82abfdf84f81"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "overview"
+      },
+      "name": "tab-overview",
+      "id": "ac40334e-33f3-50a8-b4b0-fcc235405c73"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 1,
+            "content": {
+              "json": "Which product and which kind of detection raised each alert. **Custom detection** rows are your own rules: a rule that dominates here is worth tuning before it buries the rest."
+            },
+            "name": "detection-sources-guide",
+            "id": "3a322209-015c-5ddc-b214-2c75214ca54e"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "AlertInfo\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{Severity}\" == \"All\" or Severity == \"{Severity}\"\n| summarize arg_max(Timestamp, Title, Category, Severity, ServiceSource, DetectionSource, AttackTechniques) by AlertId\n| summarize Alerts = count() by ServiceSource, Severity",
+              "size": 0,
+              "title": "Alerts by product and severity",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "barchart",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "chartSettings": {
+                "xAxis": "ServiceSource",
+                "yAxis": [
+                  "Alerts"
+                ],
+                "ySettings": {
+                  "min": 0
+                },
+                "group": "Severity",
+                "createOtherGroup": 10,
+                "seriesLabelSettings": [
+                  {
+                    "seriesName": "High",
+                    "color": "redBright"
+                  },
+                  {
+                    "seriesName": "Medium",
+                    "color": "orange"
+                  },
+                  {
+                    "seriesName": "Low",
+                    "color": "yellow"
+                  },
+                  {
+                    "seriesName": "Informational",
+                    "color": "gray"
+                  }
+                ]
+              }
+            },
+            "customWidth": "50",
+            "name": "detection-sources-alerts-by-product-and-severity",
+            "id": "28dc57e9-995d-580e-9a67-904d901edaa5"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "AlertInfo\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{Severity}\" == \"All\" or Severity == \"{Severity}\"\n| summarize arg_max(Timestamp, Title, Category, Severity, ServiceSource, DetectionSource, AttackTechniques) by AlertId\n| summarize Alerts = count() by DetectionSource\n| top 15 by Alerts",
+              "size": 0,
+              "title": "Alerts by detection source",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "barchart",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "chartSettings": {
+                "xAxis": "DetectionSource",
+                "yAxis": [
+                  "Alerts"
+                ],
+                "ySettings": {
+                  "min": 0
+                }
+              }
+            },
+            "customWidth": "50",
+            "name": "detection-sources-alerts-by-detection-source",
+            "id": "c2bd3945-cf0a-5222-ab93-d5785ccfea00"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "AlertInfo\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{Severity}\" == \"All\" or Severity == \"{Severity}\"\n| summarize arg_max(Timestamp, Title, Category, Severity, ServiceSource, DetectionSource, AttackTechniques) by AlertId\n| make-series Trend = count() default = 0, HighSeries = countif(Severity == \"High\") default = 0,\n    MediumSeries = countif(Severity == \"Medium\") default = 0\n    on Timestamp from {TimeRange:start} to {TimeRange:end} step {TimeRange:grain} by ServiceSource, DetectionSource\n| extend Alerts = tolong(array_sum(Trend)), High = tolong(array_sum(HighSeries)), Medium = tolong(array_sum(MediumSeries))\n| order by Alerts desc\n| project ServiceSource, DetectionSource, Alerts, Trend, High, Medium",
+              "size": 0,
+              "title": "Products and detection sources",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Alerts",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  },
+                  {
+                    "columnMatch": "Trend",
+                    "formatter": 9,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  },
+                  {
+                    "columnMatch": "High",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "redBright"
+                    }
+                  },
+                  {
+                    "columnMatch": "Medium",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange"
+                    }
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 100,
+                "labelSettings": [
+                  {
+                    "columnId": "ServiceSource",
+                    "label": "Product"
+                  },
+                  {
+                    "columnId": "DetectionSource",
+                    "label": "Detection source"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "100",
+            "name": "detection-sources-products-and-detection-sources",
+            "id": "c893d10c-2f13-5973-894f-45402db061f6"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "detection-sources"
+      },
+      "name": "tab-detection-sources",
+      "id": "a3d1bf12-58cd-5809-a429-e51ed516dc38"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 1,
+            "content": {
+              "json": "Alerts by category and by MITRE ATT&CK technique. An alert that names several techniques is counted under each. Alerts with no technique are left out of the technique table, not the category charts."
+            },
+            "name": "techniques-guide",
+            "id": "6d5d6216-07cc-5252-858b-e7cc572b6c78"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "AlertInfo\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{Severity}\" == \"All\" or Severity == \"{Severity}\"\n| summarize arg_max(Timestamp, Title, Category, Severity, ServiceSource, DetectionSource, AttackTechniques) by AlertId\n| summarize Alerts = count() by Category, Severity",
+              "size": 0,
+              "title": "Alerts by category",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "barchart",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "chartSettings": {
+                "xAxis": "Category",
+                "yAxis": [
+                  "Alerts"
+                ],
+                "ySettings": {
+                  "min": 0
+                },
+                "group": "Severity",
+                "createOtherGroup": 10,
+                "seriesLabelSettings": [
+                  {
+                    "seriesName": "High",
+                    "color": "redBright"
+                  },
+                  {
+                    "seriesName": "Medium",
+                    "color": "orange"
+                  },
+                  {
+                    "seriesName": "Low",
+                    "color": "yellow"
+                  },
+                  {
+                    "seriesName": "Informational",
+                    "color": "gray"
+                  }
+                ]
+              }
+            },
+            "customWidth": "50",
+            "name": "techniques-alerts-by-category",
+            "id": "67f17575-fa52-5b27-91b5-437790e1f05b"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "AlertInfo\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{Severity}\" == \"All\" or Severity == \"{Severity}\"\n| summarize arg_max(Timestamp, Title, Category, Severity, ServiceSource, DetectionSource, AttackTechniques) by AlertId\n| make-series Events = count() default = 0 on Timestamp from {TimeRange:start} to {TimeRange:end} step {TimeRange:grain} by Category\n| mv-expand Timestamp to typeof(datetime), Events to typeof(long)",
+              "size": 0,
+              "title": "Categories over time",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "areachart",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "chartSettings": {
+                "xAxis": "Timestamp",
+                "ySettings": {
+                  "min": 0
+                },
+                "yAxis": [
+                  "Events"
+                ],
+                "group": "Category",
+                "createOtherGroup": 10
+              }
+            },
+            "customWidth": "50",
+            "name": "techniques-categories-over-time",
+            "id": "166556a4-6f03-5792-ad99-b9db99d78445"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "AlertInfo\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{Severity}\" == \"All\" or Severity == \"{Severity}\"\n| summarize arg_max(Timestamp, Title, Category, Severity, ServiceSource, DetectionSource, AttackTechniques) by AlertId\n| where isnotempty(AttackTechniques)\n| mv-expand Technique = parse_json(AttackTechniques) to typeof(string)\n| where isnotempty(Technique)\n| summarize Alerts = dcount(AlertId), High = dcountif(AlertId, Severity == \"High\"),\n    Products = make_set(ServiceSource, 4), Examples = make_set(Title, 3), Latest = max(Timestamp) by Technique\n| top 100 by Alerts\n| project Technique, Alerts, High, Products, Examples, Latest",
+              "size": 0,
+              "title": "Techniques",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "No alert in this time range names a technique.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Alerts",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  },
+                  {
+                    "columnMatch": "High",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "redBright"
+                    }
+                  },
+                  {
+                    "columnMatch": "Latest",
+                    "formatter": 6
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 100,
+                "labelSettings": [
+                  {
+                    "columnId": "Examples",
+                    "label": "Example alerts"
+                  },
+                  {
+                    "columnId": "Latest",
+                    "label": "Latest alert"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "100",
+            "name": "techniques-techniques",
+            "id": "fb71352c-69f1-5958-b067-2091d4b6a4fa"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "techniques"
+      },
+      "name": "tab-techniques",
+      "id": "1b43beff-5c4c-5ec9-8a2f-31b3c716e756"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 1,
+            "content": {
+              "json": "What the alerts were about. A device or account that appears under many different alerts is a better place to start than the loudest single alert."
+            },
+            "name": "devices-people-and-files-guide",
+            "id": "6396a4b6-993c-5eca-bf34-397addb9f493"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let AlertList = AlertInfo\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{Severity}\" == \"All\" or Severity == \"{Severity}\"\n| summarize arg_max(Timestamp, Title, Severity) by AlertId;\nAlertEvidence\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where EntityType == \"Machine\" and isnotempty(DeviceName)\n| distinct AlertId, DeviceName\n| join kind=inner AlertList on AlertId\n| summarize\n    Alerts = dcount(AlertId), High = dcountif(AlertId, Severity == \"High\"),\n    Medium = dcountif(AlertId, Severity == \"Medium\"), Latest = max(Timestamp), Examples = make_set(Title, 3)\n    by DeviceName\n| top 50 by Alerts\n| project DeviceName, Alerts, High, Medium, Latest, Examples",
+              "size": 0,
+              "title": "Devices in the most alerts",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Alerts",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  },
+                  {
+                    "columnMatch": "High",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "redBright"
+                    }
+                  },
+                  {
+                    "columnMatch": "Medium",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange"
+                    }
+                  },
+                  {
+                    "columnMatch": "Latest",
+                    "formatter": 6
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 50,
+                "labelSettings": [
+                  {
+                    "columnId": "DeviceName",
+                    "label": "Device"
+                  },
+                  {
+                    "columnId": "Latest",
+                    "label": "Latest alert"
+                  },
+                  {
+                    "columnId": "Examples",
+                    "label": "Example alerts"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "50",
+            "name": "devices-people-and-files-devices-in-the-most-alerts",
+            "id": "a53a9f38-c945-5139-9d00-f917f568497a"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let AlertList = AlertInfo\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{Severity}\" == \"All\" or Severity == \"{Severity}\"\n| summarize arg_max(Timestamp, Title, Severity) by AlertId;\nAlertEvidence\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where EntityType == \"User\"\n| extend Account = iff(isnotempty(AccountUpn), AccountUpn, AccountName)\n| where isnotempty(Account)\n| distinct AlertId, Account\n| join kind=inner AlertList on AlertId\n| summarize\n    Alerts = dcount(AlertId), High = dcountif(AlertId, Severity == \"High\"),\n    Medium = dcountif(AlertId, Severity == \"Medium\"), Latest = max(Timestamp), Examples = make_set(Title, 3)\n    by Account\n| top 50 by Alerts\n| project Account, Alerts, High, Medium, Latest, Examples",
+              "size": 0,
+              "title": "Accounts in the most alerts",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Alerts",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  },
+                  {
+                    "columnMatch": "High",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "redBright"
+                    }
+                  },
+                  {
+                    "columnMatch": "Medium",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange"
+                    }
+                  },
+                  {
+                    "columnMatch": "Latest",
+                    "formatter": 6
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 50,
+                "labelSettings": [
+                  {
+                    "columnId": "Latest",
+                    "label": "Latest alert"
+                  },
+                  {
+                    "columnId": "Examples",
+                    "label": "Example alerts"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "50",
+            "name": "devices-people-and-files-accounts-in-the-most-alerts",
+            "id": "67706eb2-1685-5f41-b1c0-394b64728789"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let AlertList = AlertInfo\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{Severity}\" == \"All\" or Severity == \"{Severity}\"\n| summarize arg_max(Timestamp, Title, Severity) by AlertId;\nAlertEvidence\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where EntityType == \"File\" and isnotempty(FileName)\n| distinct AlertId, FileName, ThreatFamily, SHA256\n| join kind=inner AlertList on AlertId\n| summarize Alerts = dcount(AlertId), High = dcountif(AlertId, Severity == \"High\"), Latest = max(Timestamp)\n    by FileName, ThreatFamily, SHA256\n| top 50 by Alerts\n| project FileName, ThreatFamily, Alerts, High, Latest, SHA256",
+              "size": 0,
+              "title": "Files in the most alerts",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Alerts",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  },
+                  {
+                    "columnMatch": "High",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "redBright"
+                    }
+                  },
+                  {
+                    "columnMatch": "Latest",
+                    "formatter": 6
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 50,
+                "labelSettings": [
+                  {
+                    "columnId": "FileName",
+                    "label": "File"
+                  },
+                  {
+                    "columnId": "ThreatFamily",
+                    "label": "Threat family"
+                  },
+                  {
+                    "columnId": "Latest",
+                    "label": "Latest alert"
+                  },
+                  {
+                    "columnId": "SHA256",
+                    "label": "SHA-256"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "50",
+            "name": "devices-people-and-files-files-in-the-most-alerts",
+            "id": "70e00da5-602a-5519-9d31-fbc20948d6b1"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let AlertList = AlertInfo\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{Severity}\" == \"All\" or Severity == \"{Severity}\"\n| summarize arg_max(Timestamp, Title, Severity) by AlertId;\nAlertEvidence\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where EntityType in (\"Ip\", \"Url\")\n| extend Indicator = iff(EntityType == \"Ip\", RemoteIP, RemoteUrl)\n| where isnotempty(Indicator)\n| distinct AlertId, EntityType, Indicator\n| join kind=inner AlertList on AlertId\n| summarize Alerts = dcount(AlertId), High = dcountif(AlertId, Severity == \"High\"), Latest = max(Timestamp)\n    by Indicator, EntityType\n| top 50 by Alerts\n| project Indicator, EntityType, Alerts, High, Latest",
+              "size": 0,
+              "title": "Addresses and links in the most alerts",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Alerts",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  },
+                  {
+                    "columnMatch": "High",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "redBright"
+                    }
+                  },
+                  {
+                    "columnMatch": "Latest",
+                    "formatter": 6
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 50,
+                "labelSettings": [
+                  {
+                    "columnId": "Indicator",
+                    "label": "Address or link"
+                  },
+                  {
+                    "columnId": "EntityType",
+                    "label": "Kind"
+                  },
+                  {
+                    "columnId": "Latest",
+                    "label": "Latest alert"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "50",
+            "name": "devices-people-and-files-addresses-and-links-in-the-most-alerts",
+            "id": "8068a85e-459b-5848-9321-24128f962ef1"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "devices-people-and-files"
+      },
+      "name": "tab-devices-people-and-files",
+      "id": "589e4898-0b85-5f9a-bf19-f88f882662cd"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 1,
+            "content": {
+              "json": "The newest 250 alerts in the time range. **Open** goes to the alert in the Defender portal."
+            },
+            "name": "latest-alerts-guide",
+            "id": "bdb6e98e-84f8-59dc-9886-0700c5f93a35"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "AlertInfo\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where \"{Severity}\" == \"All\" or Severity == \"{Severity}\"\n| summarize arg_max(Timestamp, Title, Category, Severity, ServiceSource, DetectionSource, AttackTechniques) by AlertId\n| top 250 by Timestamp desc\n| project Timestamp, Severity, Title, Category, ServiceSource, DetectionSource,\n    Open = strcat(\"https://security.microsoft.com/alerts/\", AlertId)",
+              "size": 0,
+              "title": "Latest alerts",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Timestamp",
+                    "formatter": 6
+                  },
+                  {
+                    "columnMatch": "Severity",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "colors",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "==",
+                          "thresholdValue": "High",
+                          "representation": "redBright",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Medium",
+                          "representation": "orange",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Low",
+                          "representation": "yellow",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "Informational",
+                          "representation": "gray",
+                          "text": "{0}{1}"
+                        },
+                        {
+                          "operator": "Default",
+                          "thresholdValue": null,
+                          "representation": null,
+                          "text": "{0}{1}"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "columnMatch": "Open",
+                    "formatter": 7,
+                    "formatOptions": {
+                      "linkTarget": "Url",
+                      "linkLabel": "Open alert"
+                    }
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 250,
+                "labelSettings": [
+                  {
+                    "columnId": "Timestamp",
+                    "label": "Last updated"
+                  },
+                  {
+                    "columnId": "Title",
+                    "label": "Alert"
+                  },
+                  {
+                    "columnId": "ServiceSource",
+                    "label": "Product"
+                  },
+                  {
+                    "columnId": "DetectionSource",
+                    "label": "Detection source"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "100",
+            "name": "latest-alerts-latest-alerts",
+            "id": "eb5ecf02-7e17-52e2-9bf1-96f3e92ae682"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "latest-alerts"
+      },
+      "name": "tab-latest-alerts",
+      "id": "9e4d5aa4-d05b-5f19-af34-be70bcd8c5d2"
+    }
+  ],
+  "isLocked": false,
+  "fallbackResourceIds": [],
+  "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json"
+}

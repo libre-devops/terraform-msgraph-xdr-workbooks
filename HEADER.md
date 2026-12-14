@@ -36,6 +36,10 @@ An analyst keeps one `*.json` file per workbook in a folder, and the module does
 name is the workbook's name, a change to the file replaces the workbook, and removing the file
 deletes it.
 
+It comes with [a suite of seven workbooks](#the-workbook-suite) to start from: email protection,
+security alerts, identity sign-ins, device health, attack surface reduction, vulnerability
+management and cloud app activity.
+
 ## Usage
 
 ```hcl
@@ -51,9 +55,12 @@ module "xdr_workbooks" {
     rota = {
       name = "Security operations rota"
       content = jsonencode({
-        version = "1.0"
-        title   = "Security operations rota"
-        items   = [{ type = "text", text = "Today's analyst is in the on-call channel." }]
+        version = "Notebook/1.0"
+        items = [{
+          type    = 1
+          content = { json = "Today's analyst is in the on-call channel." }
+          name    = "rota"
+        }]
       })
     }
   }
@@ -99,19 +106,121 @@ Microsoft's words. The module is built on that one call.
 To take over a workbook that already exists, give its GUID as `id` in `workbooks`. The plan shows a
 workbook to add, and the apply replaces that workbook's name and document and keeps its id.
 
-## Getting a workbook's JSON
+## The workbook document
 
-Microsoft does not publish a schema for the document: Graph types it as an open JSON object and
-stores what it is given. So this module ships no workbooks of its own and checks only what Graph
-states. The dependable way to write one is to build it in the Defender portal, then read it back:
+A workbook's `content` is the JSON the portal's workbook editor shows under **Advanced Editor**: an
+Azure Workbooks document whose `version` is `Notebook/1.0`, with a list of `items` (text,
+parameters, queries, links and groups). What makes it a Defender workbook is where its queries
+run. Each query step has `"queryType": "advancedHunting"` and names no workspace, so it reads the
+Microsoft Defender XDR advanced hunting tables with the rights of the person looking:
 
-```http
-GET https://graph.microsoft.com/beta/security/workbooks?$select=id,name
-GET https://graph.microsoft.com/beta/security/workbooks/{id}
+```json
+{
+  "version": "Notebook/1.0",
+  "items": [
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "AlertInfo\n| summarize Alerts = dcount(AlertId) by Severity",
+        "size": 0,
+        "timeContext": { "durationMs": 86400000 },
+        "queryType": "advancedHunting",
+        "visualization": "table"
+      },
+      "name": "alerts-by-severity"
+    }
+  ],
+  "isLocked": false,
+  "fallbackResourceIds": []
+}
 ```
 
-Save the `content` of the second answer as `workbooks/Your workbook name.json`. To keep managing
-that same workbook, and not a copy of it, give the JSON through `workbooks` with its `id`.
+Graph's own page types `content` as an open JSON object and says no more. The shape comes from
+Microsoft's tooling in [Azure/Azure-Sentinel](https://github.com/Azure/Azure-Sentinel): the script
+that packages Defender workbooks
+([`defenderWorkbooks.ps1`](https://github.com/Azure/Azure-Sentinel/blob/master/Tools/Create-Azure-Sentinel-Solution/common/defenderWorkbooks.ps1))
+refuses one that is not "a complete Notebook/1.0 object with an items array", and the workbook
+Microsoft published with it is such a document throughout. The items and their settings are those
+of the [workbook schema](https://github.com/microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json),
+which describes `queryType` as a number and so does not yet cover advanced hunting.
+
+Three ways to get a document:
+
+- **Start from the suite.** Copy a file from [`examples/suite/workbooks`](./examples/suite/workbooks)
+  and change it.
+- **Build it in the portal.** Make the workbook in the Defender portal, open Advanced Editor and
+  save the JSON as `workbooks/Your workbook name.json`. This is also the way to change a workbook
+  the module manages: edit it in the portal, then copy the JSON back to its file, or the next
+  apply puts the old one back.
+- **Read it from Graph.** Save the `content` of the second answer:
+
+  ```http
+  GET https://graph.microsoft.com/beta/security/workbooks?$select=id,name
+  GET https://graph.microsoft.com/beta/security/workbooks/{id}
+  ```
+
+To keep managing a workbook that already exists, and not a copy of it, give its JSON through
+`workbooks` with its `id`.
+
+A classic Sentinel workbook does not move across by copying: its queries name a workspace and its
+Log Analytics tables. Microsoft's page on
+[moving workbooks to advanced hunting data](https://learn.microsoft.com/en-us/defender-xdr/siem-defender-workbooks)
+covers what changes.
+
+## The workbook suite
+
+[`examples/suite`](./examples/suite) holds seven workbooks for a security operations team. Each is
+one JSON file, reads advanced hunting only, and carries nothing from any tenant: no workspace, no
+ids, no names.
+
+| Workbook | What it answers | Tabs | Needs |
+| -------- | --------------- | ---- | ----- |
+| Email protection | What mail arrives, what is caught and how, what people click, and what is removed after delivery | Overview, Safe Links, Safe Attachments, After delivery, People and senders | Defender for Office 365 |
+| Security alerts | How many alerts, how severe, raised by which product and technique, about which devices, people and files | Overview, Detection sources, Techniques, Devices, people and files, Latest alerts | Any Defender XDR product |
+| Identity sign-ins | Who signs in and how: failures and why, risk, multifactor and Conditional Access coverage, locations, service principals, on-premises logons | Sign-ins, Risk, Access controls, Devices and locations, Service principals, On-premises | Microsoft Entra ID P2, and Defender for Identity for the last tab |
+| Device health | What is onboarded and what is not, sensor and antivirus health, and the most exposed devices | Estate, Sensor health, Antivirus, Exposure | Defender for Endpoint, and Defender Vulnerability Management for the antivirus tab |
+| Attack surface reduction | Which rules fire, on which devices and programs, and whether a rule in audit is ready to block | Overview, Ready to block, Blocks, Devices | Defender for Endpoint with the rules in audit, warn or block |
+| Vulnerability management | The vulnerabilities on the most devices, the exploitable ones, the updates that fix the most, software past end of support, and settings that are not as recommended | Overview, Vulnerabilities, Software and updates, End of support, Secure configuration | Defender Vulnerability Management |
+| Cloud app activity | What people and admins do in cloud apps, from where, and which applications were given consent or credentials | Overview, Admin activity, Unusual access, Applications and consent | Defender for Cloud Apps |
+
+They share one design, so a person who has read one can read them all:
+
+- **A banner and a purpose.** Each opens with its name, what it is for, the tables it reads and
+  the product that fills them, and a line for a version, an owner and a review date. That line is
+  a placeholder: put your team's details in it.
+- **Filters, links, tabs.** A time range (seven days to start with; two for email and one for
+  cloud apps, whose tables are large), one filter that fits the subject, links to the matching
+  pages of the portal, and a tab for each question.
+- **Numbers, then trends, then tables.** Each tab leads with a row of headline numbers, then
+  charts, then tables. A chart draws a quiet hour as zero and not as a gap. A table carries bars
+  and a trend in the cell where they help, and says in words what it means when it is empty.
+  Every tab starts with a sentence on how to read it.
+- **Sparing with queries.** Advanced hunting has a quota the whole tenant shares. Only the open
+  tab runs its queries, each row of headline numbers is one query, and a query over a table that
+  keeps a history filters on time before anything else.
+- **Stable.** Every item has a fixed name and id, so a change to a workbook shows as a small diff.
+
+### What was checked, and what was not
+
+- Every query was parsed and analysed with Microsoft's Kusto.Language library against the table
+  reference pages of the advanced hunting schema, as they stood on 14 December 2026: each table
+  and column exists and each operator fits its column's type. Where those pages and a second
+  schema source disagree on a type, the query is written to work with either.
+- Every document validates against Microsoft's workbook schema, `queryType` aside, and uses only
+  keys and values that also appear in workbooks Microsoft publishes.
+- **None of them has been opened in a tenant by this project.** A query that analyses cleanly can
+  still time out on a large tenant, or return nothing because a value is spelt differently in
+  real data. The attack surface reduction rule names and event names are from Microsoft's rule
+  reference. The antivirus mode names in Device health follow Microsoft's published hunting
+  queries and not the table reference, which does not list them; that tab says so.
+- The suite uses ordinary workbook features that Microsoft's one published Defender workbook
+  happens not to: the coloured banner, bar charts, column labels, messages for an empty table,
+  links, dates, trends and coloured values in table cells, and selecting a row to list its detail
+  (in Attack surface reduction and Vulnerability management). Each is in the workbooks Microsoft
+  publishes for Sentinel; none is proven in a tenant-scoped workbook until someone opens one.
+
+Open each tab once after the first apply, and open an issue with anything that does not draw.
 
 ## What the plan refuses
 
@@ -123,16 +232,23 @@ Every problem in every file is reported in one run, each with the file it is in:
 - two files with the same name in different folders, or a key in `workbooks` that a file also has
 - two workbooks with the same id
 
-It warns, without failing, when two workbooks share a display name, which Graph allows and the
-portal then lists alike, and when a document looks like an ARM template, which is how a classic
-Sentinel workbook is exported and is not a workbook's own JSON.
+It warns, without failing, when:
+
+- two workbooks share a display name, which Graph allows and the portal then lists alike
+- a document looks like an ARM template, which is how a classic Sentinel workbook is exported and
+  is not a workbook's own JSON
+- a document is not a `Notebook/1.0` object with a list of items, which is what the portal's
+  workbook editor reads and writes
 
 ## Before you use it
 
 - **Beta, and not yet applied to a real tenant.** The API is in Graph beta and may change. The
   tests prove what the module sends and how Terraform plans each change; they cannot prove what
-  Graph accepts. Apply the minimal example to a test tenant first, and open an issue with anything
-  Graph refuses.
+  Graph accepts or what the portal draws. Apply the minimal example to a test tenant first: its
+  one tile shows a number when the workbook has reached advanced hunting. Open an issue with
+  anything Graph refuses.
+- **A workbook shows what its reader may see.** Microsoft says workbook permissions "don't grant
+  access to the underlying data": a person without rights to a table sees its tiles empty.
 - **The tenant must be onboarded.** Microsoft says "the tenant must be active and onboarded to use
   the Workbooks APIs" and gives no step for it. The API is listed for the global cloud only, not
   for the US Government or China clouds.
@@ -152,8 +268,9 @@ Sentinel workbook is exported and is not a workbook's own JSON.
 - [`examples/minimal`](./examples/minimal) - one workbook from a file.
 - [`examples/complete`](./examples/complete) - every input: files in folders, a workbook built in
   HCL, and an existing workbook taken over when its GUID is given.
+- [`examples/suite`](./examples/suite) - [the seven workbooks](#the-workbook-suite) above.
 
-Both apply to any onboarded tenant and cost nothing to run, and destroying them deletes the
+All three apply to any onboarded tenant and cost nothing to run, and destroying them deletes the
 workbooks they made.
 
 ## Developing

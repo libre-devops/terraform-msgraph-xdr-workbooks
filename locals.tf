@@ -99,3 +99,19 @@ locals {
 
   urls = { for k, b in local.bodies : k => "${local.collection}/${local.ids[k]}" }
 }
+
+# ---- advise --------------------------------------------------------------------------------------
+locals {
+  # A document shaped like an ARM template, which is how a classic Sentinel workbook is exported.
+  arm_templates = sort([
+    for k, b in local.bodies : local.workbooks[k].file
+    if can(regex("deploymentTemplate", tostring(b.content["$schema"])))
+  ])
+
+  # A document that is not what the portal's workbook editor reads and writes: an object whose
+  # version is Notebook/1.0, with a list of items. An ARM template is reported as one, not twice.
+  not_notebooks = sort([
+    for k, b in local.bodies : local.workbooks[k].file
+    if !contains(local.arm_templates, local.workbooks[k].file) && !(try(b.content.version, null) == "Notebook/1.0" && try(startswith(jsonencode(b.content.items), "["), false))
+  ])
+}

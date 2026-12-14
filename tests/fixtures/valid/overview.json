@@ -1,15 +1,63 @@
 {
-  "version": "1.0",
-  "title": "Security overview",
+  "version": "Notebook/1.0",
   "items": [
     {
-      "type": "text",
-      "text": "Start here: open incidents, then the alerts behind them."
+      "type": 1,
+      "content": {
+        "json": "Start here: open incidents, then the alerts behind them."
+      },
+      "name": "introduction"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "AlertInfo\n| summarize arg_max(Timestamp, Severity) by AlertId\n| summarize Alerts = count() by Severity\n| order by Alerts desc",
+        "size": 0,
+        "title": "Alerts by severity",
+        "timeContext": {
+          "durationMs": 86400000
+        },
+        "queryType": "advancedHunting",
+        "visualization": "table",
+        "gridSettings": {
+          "formatters": [
+            {
+              "columnMatch": "Severity",
+              "formatter": 18,
+              "formatOptions": {
+                "thresholdsOptions": "colors",
+                "thresholdsGrid": [
+                  {
+                    "operator": "==",
+                    "thresholdValue": "High",
+                    "representation": "redBright",
+                    "text": "{0}{1}"
+                  },
+                  {
+                    "operator": "==",
+                    "thresholdValue": "Medium",
+                    "representation": "orange",
+                    "text": "{0}{1}"
+                  },
+                  {
+                    "operator": "Default",
+                    "thresholdValue": null,
+                    "representation": null,
+                    "text": "{0}{1}"
+                  }
+                ]
+              }
+            }
+          ],
+          "filter": true,
+          "rowLimit": 15
+        }
+      },
+      "name": "alerts-by-severity"
     }
   ],
-  "settings": {
-    "showTitle": true,
-    "refreshMinutes": 15,
-    "theme": null
-  }
+  "isLocked": false,
+  "fallbackResourceIds": [],
+  "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json"
 }

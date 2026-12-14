@@ -1,0 +1,969 @@
+{
+  "version": "Notebook/1.0",
+  "items": [
+    {
+      "type": 1,
+      "content": {
+        "json": "## Attack surface reduction",
+        "style": "upsell"
+      },
+      "name": "title",
+      "id": "f759ab19-e500-5c2e-b8af-69ea4497de9e"
+    },
+    {
+      "type": 1,
+      "content": {
+        "json": "What the attack surface reduction rules are stopping and what they would stop: which rules fire, on which devices, against which programs, and whether a rule still in audit is ready to block.\n\n**Data:** Microsoft Defender XDR advanced hunting (`DeviceEvents`). Needs Microsoft Defender for Endpoint, with attack surface reduction rules in audit, warn or block mode. Each person sees only the data their own role allows.\n\n**Version:** 1.0.0 | **Owner:** name your team here | **Next review:** set a date"
+      },
+      "name": "about",
+      "id": "ee5edd17-db3f-56c9-b36c-cc8659a91c5a"
+    },
+    {
+      "type": 9,
+      "content": {
+        "version": "KqlParameterItem/1.0",
+        "parameters": [
+          {
+            "version": "KqlParameterItem/1.0",
+            "name": "TimeRange",
+            "label": "Time range",
+            "type": 4,
+            "isRequired": true,
+            "isGlobal": true,
+            "typeSettings": {
+              "selectableValues": [
+                {
+                  "durationMs": 3600000
+                },
+                {
+                  "durationMs": 14400000
+                },
+                {
+                  "durationMs": 43200000
+                },
+                {
+                  "durationMs": 86400000
+                },
+                {
+                  "durationMs": 172800000
+                },
+                {
+                  "durationMs": 259200000
+                },
+                {
+                  "durationMs": 604800000
+                },
+                {
+                  "durationMs": 1209600000
+                },
+                {
+                  "durationMs": 2592000000
+                }
+              ],
+              "allowCustom": true
+            },
+            "timeContext": {
+              "durationMs": 86400000
+            },
+            "value": {
+              "durationMs": 604800000
+            },
+            "id": "06af29f5-8d05-5343-9677-b576089d9d12"
+          },
+          {
+            "version": "KqlParameterItem/1.0",
+            "name": "Mode",
+            "label": "Rule mode",
+            "type": 2,
+            "isRequired": true,
+            "typeSettings": {
+              "additionalResourceOptions": [],
+              "showDefault": false
+            },
+            "jsonData": "[{\"value\": \"All\", \"label\": \"Audit and block\", \"selected\": true}, {\"value\": \"Audit\", \"label\": \"Audit only\", \"selected\": false}, {\"value\": \"Block\", \"label\": \"Block only\", \"selected\": false}]",
+            "value": "All",
+            "id": "388ec2ed-5535-5dfd-a9b3-0ae342194aa5"
+          }
+        ],
+        "style": "pills"
+      },
+      "name": "parameters",
+      "id": "58df8148-ec21-5233-ad05-bedd45d6080c"
+    },
+    {
+      "type": 11,
+      "content": {
+        "version": "LinkItem/1.0",
+        "style": "paragraph",
+        "links": [
+          {
+            "cellValue": "https://security.microsoft.com/asr",
+            "linkTarget": "Url",
+            "linkLabel": "Attack surface reduction report",
+            "style": "link",
+            "id": "a0c544d6-bdb0-5d0a-893d-cab864f80847"
+          },
+          {
+            "cellValue": "https://learn.microsoft.com/defender-endpoint/attack-surface-reduction-rules-reference",
+            "linkTarget": "Url",
+            "linkLabel": "Rule reference",
+            "style": "link",
+            "id": "fb9a3d48-6e2f-5231-9899-17a7502c79a3"
+          }
+        ]
+      },
+      "name": "portal-links",
+      "id": "0f6661ee-e66e-51d1-a398-977a6457a549"
+    },
+    {
+      "type": 11,
+      "content": {
+        "version": "LinkItem/1.0",
+        "style": "tabs",
+        "links": [
+          {
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Overview",
+            "subTarget": "overview",
+            "style": "link",
+            "id": "2f9610ad-6984-5f28-9310-f3335c307362"
+          },
+          {
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Ready to block",
+            "subTarget": "ready-to-block",
+            "style": "link",
+            "id": "ea1c5b70-7961-5f85-99e8-bd9f2feabac6"
+          },
+          {
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Blocks",
+            "subTarget": "blocks",
+            "style": "link",
+            "id": "5fb1f22b-fe1f-58fa-94ee-b0c00a74dc89"
+          },
+          {
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Devices",
+            "subTarget": "devices",
+            "style": "link",
+            "id": "62adf5be-615e-5ef6-a78e-4196d9c924f3"
+          }
+        ]
+      },
+      "name": "tabs",
+      "id": "50d2ad91-099f-5165-8225-6d3d7d8c8fcb"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 1,
+            "content": {
+              "json": "Every attack surface reduction event in the time range. **Blocked** is a rule stopping something; **Audited** is a rule in audit mode recording what it would have stopped; **Warnings bypassed** is someone choosing to carry on past a warning. A rule this workbook does not know shows as its event name."
+            },
+            "name": "overview-guide",
+            "id": "63f4ed44-2050-5f3a-80bd-fa252646a360"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Rules = datatable(Stem: string, Rule: string) [\n        \"AsrAbusedSystemTool\", \"Block use of copied or impersonated system tools\",\n        \"AsrAdobeReaderChildProcess\", \"Block Adobe Reader from creating child processes\",\n        \"AsrExecutableEmailContent\", \"Block executable content from email client and webmail\",\n        \"AsrExecutableOfficeContent\", \"Block Office applications from creating executable content\",\n        \"AsrLsassCredentialTheft\", \"Block credential stealing from the Windows local security authority subsystem\",\n        \"AsrObfuscatedScript\", \"Block execution of potentially obfuscated scripts\",\n        \"AsrOfficeChildProcess\", \"Block all Office applications from creating child processes\",\n        \"AsrOfficeCommAppChildProcess\", \"Block Office communication application from creating child processes\",\n        \"AsrOfficeMacroWin32ApiCalls\", \"Block Win32 API calls from Office macros\",\n        \"AsrOfficeProcessInjection\", \"Block Office applications from injecting code into other processes\",\n        \"AsrPersistenceThroughWmi\", \"Block persistence through WMI event subscription\",\n        \"AsrPsexecWmiChildProcess\", \"Block process creations originating from PSExec and WMI commands\",\n        \"AsrRansomware\", \"Use advanced protection against ransomware\",\n        \"AsrSafeModeReboot\", \"Block rebooting machine in Safe Mode\",\n        \"AsrSafeModeRebooted\", \"Block rebooting machine in Safe Mode\",\n        \"AsrScriptExecutableDownload\", \"Block JavaScript or VBScript from launching downloaded executable content\",\n        \"AsrUntrustedExecutable\", \"Block executable files from running unless they meet a prevalence, age, or trusted list criterion\",\n        \"AsrUntrustedUsbProcess\", \"Block untrusted and unsigned processes that run from USB\",\n        \"AsrVulnerableSignedDriver\", \"Block abuse of exploited vulnerable signed drivers\"\n];\nDeviceEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where ActionType startswith \"Asr\"\n| extend Mode = case(ActionType endswith \"Audited\", \"Audit\", ActionType endswith \"WarnBypassed\", \"Warning bypassed\",\n        ActionType endswith \"Blocked\", \"Block\", \"Other\")\n| extend Stem = replace_regex(ActionType, @\"(Audited|Blocked|WarnBypassed)$\", \"\")\n| lookup kind=leftouter Rules on Stem\n| extend Rule = iff(isempty(Rule), ActionType, Rule)\n| where \"{Mode}\" == \"All\" or Mode == \"{Mode}\"\n| summarize\n    M1 = count(),\n    M2 = countif(Mode == \"Block\"),\n    M3 = countif(Mode == \"Audit\"),\n    M4 = countif(Mode == \"Warning bypassed\"),\n    M5 = dcount(DeviceId),\n    M6 = dcount(Rule),\n    M7 = dcount(InitiatingProcessAccountName)\n| project Metrics = pack_array(\n        bag_pack(\"Order\", 1, \"Metric\", \"Events\", \"Value\", M1),\n        bag_pack(\"Order\", 2, \"Metric\", \"Blocked\", \"Value\", M2),\n        bag_pack(\"Order\", 3, \"Metric\", \"Audited\", \"Value\", M3),\n        bag_pack(\"Order\", 4, \"Metric\", \"Warnings bypassed\", \"Value\", M4),\n        bag_pack(\"Order\", 5, \"Metric\", \"Devices\", \"Value\", M5),\n        bag_pack(\"Order\", 6, \"Metric\", \"Rules that fired\", \"Value\", M6),\n        bag_pack(\"Order\", 7, \"Metric\", \"Accounts\", \"Value\", M7))\n| mv-expand Metrics\n| project Order = toint(Metrics.Order), Metric = tostring(Metrics.Metric), Value = tolong(Metrics.Value)\n| order by Order asc",
+              "size": 4,
+              "title": "Rules at a glance",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "tiles",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "tileSettings": {
+                "titleContent": {
+                  "columnMatch": "Metric",
+                  "formatter": 1
+                },
+                "leftContent": {
+                  "columnMatch": "Value",
+                  "formatter": 12,
+                  "formatOptions": {
+                    "palette": "auto"
+                  },
+                  "numberFormat": {
+                    "unit": 17,
+                    "options": {
+                      "style": "decimal",
+                      "maximumFractionDigits": 1
+                    }
+                  }
+                },
+                "showBorder": true,
+                "sortCriteriaField": "Order",
+                "sortOrderField": 1
+              }
+            },
+            "customWidth": "100",
+            "name": "overview-rules-at-a-glance",
+            "id": "a223541a-a0e5-522c-9ad4-b414821e0c1e"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Rules = datatable(Stem: string, Rule: string) [\n        \"AsrAbusedSystemTool\", \"Block use of copied or impersonated system tools\",\n        \"AsrAdobeReaderChildProcess\", \"Block Adobe Reader from creating child processes\",\n        \"AsrExecutableEmailContent\", \"Block executable content from email client and webmail\",\n        \"AsrExecutableOfficeContent\", \"Block Office applications from creating executable content\",\n        \"AsrLsassCredentialTheft\", \"Block credential stealing from the Windows local security authority subsystem\",\n        \"AsrObfuscatedScript\", \"Block execution of potentially obfuscated scripts\",\n        \"AsrOfficeChildProcess\", \"Block all Office applications from creating child processes\",\n        \"AsrOfficeCommAppChildProcess\", \"Block Office communication application from creating child processes\",\n        \"AsrOfficeMacroWin32ApiCalls\", \"Block Win32 API calls from Office macros\",\n        \"AsrOfficeProcessInjection\", \"Block Office applications from injecting code into other processes\",\n        \"AsrPersistenceThroughWmi\", \"Block persistence through WMI event subscription\",\n        \"AsrPsexecWmiChildProcess\", \"Block process creations originating from PSExec and WMI commands\",\n        \"AsrRansomware\", \"Use advanced protection against ransomware\",\n        \"AsrSafeModeReboot\", \"Block rebooting machine in Safe Mode\",\n        \"AsrSafeModeRebooted\", \"Block rebooting machine in Safe Mode\",\n        \"AsrScriptExecutableDownload\", \"Block JavaScript or VBScript from launching downloaded executable content\",\n        \"AsrUntrustedExecutable\", \"Block executable files from running unless they meet a prevalence, age, or trusted list criterion\",\n        \"AsrUntrustedUsbProcess\", \"Block untrusted and unsigned processes that run from USB\",\n        \"AsrVulnerableSignedDriver\", \"Block abuse of exploited vulnerable signed drivers\"\n];\nDeviceEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where ActionType startswith \"Asr\"\n| extend Mode = case(ActionType endswith \"Audited\", \"Audit\", ActionType endswith \"WarnBypassed\", \"Warning bypassed\",\n        ActionType endswith \"Blocked\", \"Block\", \"Other\")\n| extend Stem = replace_regex(ActionType, @\"(Audited|Blocked|WarnBypassed)$\", \"\")\n| lookup kind=leftouter Rules on Stem\n| extend Rule = iff(isempty(Rule), ActionType, Rule)\n| where \"{Mode}\" == \"All\" or Mode == \"{Mode}\"\n| make-series Events = count() default = 0 on Timestamp from {TimeRange:start} to {TimeRange:end} step {TimeRange:grain} by Mode\n| mv-expand Timestamp to typeof(datetime), Events to typeof(long)",
+              "size": 0,
+              "title": "Events by mode",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "barchart",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "chartSettings": {
+                "xAxis": "Timestamp",
+                "ySettings": {
+                  "min": 0
+                },
+                "yAxis": [
+                  "Events"
+                ],
+                "group": "Mode",
+                "createOtherGroup": 10,
+                "seriesLabelSettings": [
+                  {
+                    "seriesName": "Block",
+                    "color": "blue"
+                  },
+                  {
+                    "seriesName": "Audit",
+                    "color": "orange"
+                  },
+                  {
+                    "seriesName": "Warning bypassed",
+                    "color": "redBright"
+                  }
+                ]
+              }
+            },
+            "customWidth": "50",
+            "name": "overview-events-by-mode",
+            "id": "06dba02f-a1c0-5681-bada-82f14fcfdb2d"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Rules = datatable(Stem: string, Rule: string) [\n        \"AsrAbusedSystemTool\", \"Block use of copied or impersonated system tools\",\n        \"AsrAdobeReaderChildProcess\", \"Block Adobe Reader from creating child processes\",\n        \"AsrExecutableEmailContent\", \"Block executable content from email client and webmail\",\n        \"AsrExecutableOfficeContent\", \"Block Office applications from creating executable content\",\n        \"AsrLsassCredentialTheft\", \"Block credential stealing from the Windows local security authority subsystem\",\n        \"AsrObfuscatedScript\", \"Block execution of potentially obfuscated scripts\",\n        \"AsrOfficeChildProcess\", \"Block all Office applications from creating child processes\",\n        \"AsrOfficeCommAppChildProcess\", \"Block Office communication application from creating child processes\",\n        \"AsrOfficeMacroWin32ApiCalls\", \"Block Win32 API calls from Office macros\",\n        \"AsrOfficeProcessInjection\", \"Block Office applications from injecting code into other processes\",\n        \"AsrPersistenceThroughWmi\", \"Block persistence through WMI event subscription\",\n        \"AsrPsexecWmiChildProcess\", \"Block process creations originating from PSExec and WMI commands\",\n        \"AsrRansomware\", \"Use advanced protection against ransomware\",\n        \"AsrSafeModeReboot\", \"Block rebooting machine in Safe Mode\",\n        \"AsrSafeModeRebooted\", \"Block rebooting machine in Safe Mode\",\n        \"AsrScriptExecutableDownload\", \"Block JavaScript or VBScript from launching downloaded executable content\",\n        \"AsrUntrustedExecutable\", \"Block executable files from running unless they meet a prevalence, age, or trusted list criterion\",\n        \"AsrUntrustedUsbProcess\", \"Block untrusted and unsigned processes that run from USB\",\n        \"AsrVulnerableSignedDriver\", \"Block abuse of exploited vulnerable signed drivers\"\n];\nDeviceEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where ActionType startswith \"Asr\"\n| extend Mode = case(ActionType endswith \"Audited\", \"Audit\", ActionType endswith \"WarnBypassed\", \"Warning bypassed\",\n        ActionType endswith \"Blocked\", \"Block\", \"Other\")\n| extend Stem = replace_regex(ActionType, @\"(Audited|Blocked|WarnBypassed)$\", \"\")\n| lookup kind=leftouter Rules on Stem\n| extend Rule = iff(isempty(Rule), ActionType, Rule)\n| where \"{Mode}\" == \"All\" or Mode == \"{Mode}\"\n| make-series Events = count() default = 0 on Timestamp from {TimeRange:start} to {TimeRange:end} step {TimeRange:grain} by Rule\n| mv-expand Timestamp to typeof(datetime), Events to typeof(long)",
+              "size": 0,
+              "title": "Events by rule",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "linechart",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "chartSettings": {
+                "xAxis": "Timestamp",
+                "ySettings": {
+                  "min": 0
+                },
+                "yAxis": [
+                  "Events"
+                ],
+                "group": "Rule",
+                "createOtherGroup": 10
+              }
+            },
+            "customWidth": "50",
+            "name": "overview-events-by-rule",
+            "id": "3f2ee501-f0af-5393-814b-348b4fe56da8"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Rules = datatable(Stem: string, Rule: string) [\n        \"AsrAbusedSystemTool\", \"Block use of copied or impersonated system tools\",\n        \"AsrAdobeReaderChildProcess\", \"Block Adobe Reader from creating child processes\",\n        \"AsrExecutableEmailContent\", \"Block executable content from email client and webmail\",\n        \"AsrExecutableOfficeContent\", \"Block Office applications from creating executable content\",\n        \"AsrLsassCredentialTheft\", \"Block credential stealing from the Windows local security authority subsystem\",\n        \"AsrObfuscatedScript\", \"Block execution of potentially obfuscated scripts\",\n        \"AsrOfficeChildProcess\", \"Block all Office applications from creating child processes\",\n        \"AsrOfficeCommAppChildProcess\", \"Block Office communication application from creating child processes\",\n        \"AsrOfficeMacroWin32ApiCalls\", \"Block Win32 API calls from Office macros\",\n        \"AsrOfficeProcessInjection\", \"Block Office applications from injecting code into other processes\",\n        \"AsrPersistenceThroughWmi\", \"Block persistence through WMI event subscription\",\n        \"AsrPsexecWmiChildProcess\", \"Block process creations originating from PSExec and WMI commands\",\n        \"AsrRansomware\", \"Use advanced protection against ransomware\",\n        \"AsrSafeModeReboot\", \"Block rebooting machine in Safe Mode\",\n        \"AsrSafeModeRebooted\", \"Block rebooting machine in Safe Mode\",\n        \"AsrScriptExecutableDownload\", \"Block JavaScript or VBScript from launching downloaded executable content\",\n        \"AsrUntrustedExecutable\", \"Block executable files from running unless they meet a prevalence, age, or trusted list criterion\",\n        \"AsrUntrustedUsbProcess\", \"Block untrusted and unsigned processes that run from USB\",\n        \"AsrVulnerableSignedDriver\", \"Block abuse of exploited vulnerable signed drivers\"\n];\nDeviceEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where ActionType startswith \"Asr\"\n| extend Mode = case(ActionType endswith \"Audited\", \"Audit\", ActionType endswith \"WarnBypassed\", \"Warning bypassed\",\n        ActionType endswith \"Blocked\", \"Block\", \"Other\")\n| extend Stem = replace_regex(ActionType, @\"(Audited|Blocked|WarnBypassed)$\", \"\")\n| lookup kind=leftouter Rules on Stem\n| extend Rule = iff(isempty(Rule), ActionType, Rule)\n| where \"{Mode}\" == \"All\" or Mode == \"{Mode}\"\n| make-series Trend = count() default = 0, BlockSeries = countif(Mode == \"Block\") default = 0,\n    AuditSeries = countif(Mode == \"Audit\") default = 0\n    on Timestamp from {TimeRange:start} to {TimeRange:end} step {TimeRange:grain} by Rule\n| extend Events = tolong(array_sum(Trend)), Blocked = tolong(array_sum(BlockSeries)), Audited = tolong(array_sum(AuditSeries))\n| order by Events desc\n| project Rule, Events, Trend, Blocked, Audited",
+              "size": 0,
+              "title": "Rules",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Events",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  },
+                  {
+                    "columnMatch": "Trend",
+                    "formatter": 9,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  },
+                  {
+                    "columnMatch": "Blocked",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  },
+                  {
+                    "columnMatch": "Audited",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange"
+                    }
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 50
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "100",
+            "name": "overview-rules",
+            "id": "68b084b6-1554-52aa-b1b2-b1c5b266e640"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "overview"
+      },
+      "name": "tab-overview",
+      "id": "16482f24-ee6b-5e9a-8b1c-a01eaf52ed21"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 1,
+            "content": {
+              "json": "For rules in audit mode, whatever the filter above says. Before moving a rule to block, read what it would have stopped. A few well-known programs on many devices are candidates for an exclusion; a long tail of odd files on a few devices is the rule doing its job. A rule with no audit events here is either not in audit mode or has nothing to say, and the second kind is safe to move."
+            },
+            "name": "ready-to-block-guide",
+            "id": "cb4efe33-c9bb-5223-a2f9-6a9f4ea516c3"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Rules = datatable(Stem: string, Rule: string) [\n        \"AsrAbusedSystemTool\", \"Block use of copied or impersonated system tools\",\n        \"AsrAdobeReaderChildProcess\", \"Block Adobe Reader from creating child processes\",\n        \"AsrExecutableEmailContent\", \"Block executable content from email client and webmail\",\n        \"AsrExecutableOfficeContent\", \"Block Office applications from creating executable content\",\n        \"AsrLsassCredentialTheft\", \"Block credential stealing from the Windows local security authority subsystem\",\n        \"AsrObfuscatedScript\", \"Block execution of potentially obfuscated scripts\",\n        \"AsrOfficeChildProcess\", \"Block all Office applications from creating child processes\",\n        \"AsrOfficeCommAppChildProcess\", \"Block Office communication application from creating child processes\",\n        \"AsrOfficeMacroWin32ApiCalls\", \"Block Win32 API calls from Office macros\",\n        \"AsrOfficeProcessInjection\", \"Block Office applications from injecting code into other processes\",\n        \"AsrPersistenceThroughWmi\", \"Block persistence through WMI event subscription\",\n        \"AsrPsexecWmiChildProcess\", \"Block process creations originating from PSExec and WMI commands\",\n        \"AsrRansomware\", \"Use advanced protection against ransomware\",\n        \"AsrSafeModeReboot\", \"Block rebooting machine in Safe Mode\",\n        \"AsrSafeModeRebooted\", \"Block rebooting machine in Safe Mode\",\n        \"AsrScriptExecutableDownload\", \"Block JavaScript or VBScript from launching downloaded executable content\",\n        \"AsrUntrustedExecutable\", \"Block executable files from running unless they meet a prevalence, age, or trusted list criterion\",\n        \"AsrUntrustedUsbProcess\", \"Block untrusted and unsigned processes that run from USB\",\n        \"AsrVulnerableSignedDriver\", \"Block abuse of exploited vulnerable signed drivers\"\n];\nDeviceEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where ActionType startswith \"Asr\"\n| extend Mode = case(ActionType endswith \"Audited\", \"Audit\", ActionType endswith \"WarnBypassed\", \"Warning bypassed\",\n        ActionType endswith \"Blocked\", \"Block\", \"Other\")\n| extend Stem = replace_regex(ActionType, @\"(Audited|Blocked|WarnBypassed)$\", \"\")\n| lookup kind=leftouter Rules on Stem\n| extend Rule = iff(isempty(Rule), ActionType, Rule)\n| where Mode == \"Audit\"\n| summarize Events = count(), Devices = dcount(DeviceId), Programs = dcount(InitiatingProcessFileName),\n    Files = dcount(FileName), Latest = max(Timestamp) by Rule\n| order by Events desc",
+              "size": 0,
+              "title": "Rules in audit",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "No rule recorded an audit event in this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Events",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange"
+                    }
+                  },
+                  {
+                    "columnMatch": "Devices",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  },
+                  {
+                    "columnMatch": "Programs",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "gray"
+                    }
+                  },
+                  {
+                    "columnMatch": "Files",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "gray"
+                    }
+                  },
+                  {
+                    "columnMatch": "Latest",
+                    "formatter": 6
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 50,
+                "labelSettings": [
+                  {
+                    "columnId": "Programs",
+                    "label": "Different programs"
+                  },
+                  {
+                    "columnId": "Files",
+                    "label": "Different files"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "100",
+            "name": "ready-to-block-rules-in-audit",
+            "id": "a0ec4182-165f-5594-bbe6-720b4fa128b5"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Rules = datatable(Stem: string, Rule: string) [\n        \"AsrAbusedSystemTool\", \"Block use of copied or impersonated system tools\",\n        \"AsrAdobeReaderChildProcess\", \"Block Adobe Reader from creating child processes\",\n        \"AsrExecutableEmailContent\", \"Block executable content from email client and webmail\",\n        \"AsrExecutableOfficeContent\", \"Block Office applications from creating executable content\",\n        \"AsrLsassCredentialTheft\", \"Block credential stealing from the Windows local security authority subsystem\",\n        \"AsrObfuscatedScript\", \"Block execution of potentially obfuscated scripts\",\n        \"AsrOfficeChildProcess\", \"Block all Office applications from creating child processes\",\n        \"AsrOfficeCommAppChildProcess\", \"Block Office communication application from creating child processes\",\n        \"AsrOfficeMacroWin32ApiCalls\", \"Block Win32 API calls from Office macros\",\n        \"AsrOfficeProcessInjection\", \"Block Office applications from injecting code into other processes\",\n        \"AsrPersistenceThroughWmi\", \"Block persistence through WMI event subscription\",\n        \"AsrPsexecWmiChildProcess\", \"Block process creations originating from PSExec and WMI commands\",\n        \"AsrRansomware\", \"Use advanced protection against ransomware\",\n        \"AsrSafeModeReboot\", \"Block rebooting machine in Safe Mode\",\n        \"AsrSafeModeRebooted\", \"Block rebooting machine in Safe Mode\",\n        \"AsrScriptExecutableDownload\", \"Block JavaScript or VBScript from launching downloaded executable content\",\n        \"AsrUntrustedExecutable\", \"Block executable files from running unless they meet a prevalence, age, or trusted list criterion\",\n        \"AsrUntrustedUsbProcess\", \"Block untrusted and unsigned processes that run from USB\",\n        \"AsrVulnerableSignedDriver\", \"Block abuse of exploited vulnerable signed drivers\"\n];\nDeviceEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where ActionType startswith \"Asr\"\n| extend Mode = case(ActionType endswith \"Audited\", \"Audit\", ActionType endswith \"WarnBypassed\", \"Warning bypassed\",\n        ActionType endswith \"Blocked\", \"Block\", \"Other\")\n| extend Stem = replace_regex(ActionType, @\"(Audited|Blocked|WarnBypassed)$\", \"\")\n| lookup kind=leftouter Rules on Stem\n| extend Rule = iff(isempty(Rule), ActionType, Rule)\n| where Mode == \"Audit\"\n| summarize Events = count(), Devices = dcount(DeviceId), Path = take_any(FolderPath), Latest = max(Timestamp)\n    by Rule, InitiatingProcessFileName, FileName\n| top 200 by Devices\n| project Rule, InitiatingProcessFileName, FileName, Devices, Events, Path, Latest",
+              "size": 0,
+              "title": "What each rule would have stopped",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "No rule recorded an audit event in this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Devices",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  },
+                  {
+                    "columnMatch": "Events",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange"
+                    }
+                  },
+                  {
+                    "columnMatch": "Latest",
+                    "formatter": 6
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 200,
+                "labelSettings": [
+                  {
+                    "columnId": "InitiatingProcessFileName",
+                    "label": "Program"
+                  },
+                  {
+                    "columnId": "FileName",
+                    "label": "File or target"
+                  },
+                  {
+                    "columnId": "Path",
+                    "label": "Example path"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "100",
+            "name": "ready-to-block-what-each-rule-would-have-stopped",
+            "id": "090b0cbc-1ef6-5568-8367-b2dad3d420c8"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Rules = datatable(Stem: string, Rule: string) [\n        \"AsrAbusedSystemTool\", \"Block use of copied or impersonated system tools\",\n        \"AsrAdobeReaderChildProcess\", \"Block Adobe Reader from creating child processes\",\n        \"AsrExecutableEmailContent\", \"Block executable content from email client and webmail\",\n        \"AsrExecutableOfficeContent\", \"Block Office applications from creating executable content\",\n        \"AsrLsassCredentialTheft\", \"Block credential stealing from the Windows local security authority subsystem\",\n        \"AsrObfuscatedScript\", \"Block execution of potentially obfuscated scripts\",\n        \"AsrOfficeChildProcess\", \"Block all Office applications from creating child processes\",\n        \"AsrOfficeCommAppChildProcess\", \"Block Office communication application from creating child processes\",\n        \"AsrOfficeMacroWin32ApiCalls\", \"Block Win32 API calls from Office macros\",\n        \"AsrOfficeProcessInjection\", \"Block Office applications from injecting code into other processes\",\n        \"AsrPersistenceThroughWmi\", \"Block persistence through WMI event subscription\",\n        \"AsrPsexecWmiChildProcess\", \"Block process creations originating from PSExec and WMI commands\",\n        \"AsrRansomware\", \"Use advanced protection against ransomware\",\n        \"AsrSafeModeReboot\", \"Block rebooting machine in Safe Mode\",\n        \"AsrSafeModeRebooted\", \"Block rebooting machine in Safe Mode\",\n        \"AsrScriptExecutableDownload\", \"Block JavaScript or VBScript from launching downloaded executable content\",\n        \"AsrUntrustedExecutable\", \"Block executable files from running unless they meet a prevalence, age, or trusted list criterion\",\n        \"AsrUntrustedUsbProcess\", \"Block untrusted and unsigned processes that run from USB\",\n        \"AsrVulnerableSignedDriver\", \"Block abuse of exploited vulnerable signed drivers\"\n];\nDeviceEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where ActionType startswith \"Asr\"\n| extend Mode = case(ActionType endswith \"Audited\", \"Audit\", ActionType endswith \"WarnBypassed\", \"Warning bypassed\",\n        ActionType endswith \"Blocked\", \"Block\", \"Other\")\n| extend Stem = replace_regex(ActionType, @\"(Audited|Blocked|WarnBypassed)$\", \"\")\n| lookup kind=leftouter Rules on Stem\n| extend Rule = iff(isempty(Rule), ActionType, Rule)\n| where Mode == \"Audit\"\n| summarize Events = count(), Devices = dcount(DeviceId), Rules = make_set(Rule, 4)\n    by InitiatingProcessFileName, InitiatingProcessVersionInfoCompanyName\n| top 50 by Events",
+              "size": 0,
+              "title": "Programs behind the most audit events",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "No rule recorded an audit event in this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Events",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange"
+                    }
+                  },
+                  {
+                    "columnMatch": "Devices",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 50,
+                "labelSettings": [
+                  {
+                    "columnId": "InitiatingProcessFileName",
+                    "label": "Program"
+                  },
+                  {
+                    "columnId": "InitiatingProcessVersionInfoCompanyName",
+                    "label": "Publisher"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "100",
+            "name": "ready-to-block-programs-behind-the-most-audit-events",
+            "id": "0ee8423b-ef87-50b0-a6ef-11c54f9f7b58"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "ready-to-block"
+      },
+      "name": "tab-ready-to-block",
+      "id": "25f25e77-48bd-5e64-b92b-23263aa431ef"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 1,
+            "content": {
+              "json": "What rules in block mode stopped, whatever the filter above says. The same program blocked on many devices is either an attack spreading or a line of business tool that needs an exclusion: the account and the path usually say which."
+            },
+            "name": "blocks-guide",
+            "id": "fc6520c4-0fd9-54b8-bbd8-5a939831a2fc"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Rules = datatable(Stem: string, Rule: string) [\n        \"AsrAbusedSystemTool\", \"Block use of copied or impersonated system tools\",\n        \"AsrAdobeReaderChildProcess\", \"Block Adobe Reader from creating child processes\",\n        \"AsrExecutableEmailContent\", \"Block executable content from email client and webmail\",\n        \"AsrExecutableOfficeContent\", \"Block Office applications from creating executable content\",\n        \"AsrLsassCredentialTheft\", \"Block credential stealing from the Windows local security authority subsystem\",\n        \"AsrObfuscatedScript\", \"Block execution of potentially obfuscated scripts\",\n        \"AsrOfficeChildProcess\", \"Block all Office applications from creating child processes\",\n        \"AsrOfficeCommAppChildProcess\", \"Block Office communication application from creating child processes\",\n        \"AsrOfficeMacroWin32ApiCalls\", \"Block Win32 API calls from Office macros\",\n        \"AsrOfficeProcessInjection\", \"Block Office applications from injecting code into other processes\",\n        \"AsrPersistenceThroughWmi\", \"Block persistence through WMI event subscription\",\n        \"AsrPsexecWmiChildProcess\", \"Block process creations originating from PSExec and WMI commands\",\n        \"AsrRansomware\", \"Use advanced protection against ransomware\",\n        \"AsrSafeModeReboot\", \"Block rebooting machine in Safe Mode\",\n        \"AsrSafeModeRebooted\", \"Block rebooting machine in Safe Mode\",\n        \"AsrScriptExecutableDownload\", \"Block JavaScript or VBScript from launching downloaded executable content\",\n        \"AsrUntrustedExecutable\", \"Block executable files from running unless they meet a prevalence, age, or trusted list criterion\",\n        \"AsrUntrustedUsbProcess\", \"Block untrusted and unsigned processes that run from USB\",\n        \"AsrVulnerableSignedDriver\", \"Block abuse of exploited vulnerable signed drivers\"\n];\nDeviceEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where ActionType startswith \"Asr\"\n| extend Mode = case(ActionType endswith \"Audited\", \"Audit\", ActionType endswith \"WarnBypassed\", \"Warning bypassed\",\n        ActionType endswith \"Blocked\", \"Block\", \"Other\")\n| extend Stem = replace_regex(ActionType, @\"(Audited|Blocked|WarnBypassed)$\", \"\")\n| lookup kind=leftouter Rules on Stem\n| extend Rule = iff(isempty(Rule), ActionType, Rule)\n| where Mode == \"Block\"\n| make-series Events = count() default = 0 on Timestamp from {TimeRange:start} to {TimeRange:end} step {TimeRange:grain} by Rule\n| mv-expand Timestamp to typeof(datetime), Events to typeof(long)",
+              "size": 0,
+              "title": "Blocks by rule",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "barchart",
+              "noDataMessage": "Nothing was blocked in this time range.",
+              "noDataMessageStyle": 3,
+              "chartSettings": {
+                "xAxis": "Timestamp",
+                "ySettings": {
+                  "min": 0
+                },
+                "yAxis": [
+                  "Events"
+                ],
+                "group": "Rule",
+                "createOtherGroup": 10
+              }
+            },
+            "customWidth": "50",
+            "name": "blocks-blocks-by-rule",
+            "id": "edaf8bf0-e26e-5bd8-b36f-c9df220c6aed"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Rules = datatable(Stem: string, Rule: string) [\n        \"AsrAbusedSystemTool\", \"Block use of copied or impersonated system tools\",\n        \"AsrAdobeReaderChildProcess\", \"Block Adobe Reader from creating child processes\",\n        \"AsrExecutableEmailContent\", \"Block executable content from email client and webmail\",\n        \"AsrExecutableOfficeContent\", \"Block Office applications from creating executable content\",\n        \"AsrLsassCredentialTheft\", \"Block credential stealing from the Windows local security authority subsystem\",\n        \"AsrObfuscatedScript\", \"Block execution of potentially obfuscated scripts\",\n        \"AsrOfficeChildProcess\", \"Block all Office applications from creating child processes\",\n        \"AsrOfficeCommAppChildProcess\", \"Block Office communication application from creating child processes\",\n        \"AsrOfficeMacroWin32ApiCalls\", \"Block Win32 API calls from Office macros\",\n        \"AsrOfficeProcessInjection\", \"Block Office applications from injecting code into other processes\",\n        \"AsrPersistenceThroughWmi\", \"Block persistence through WMI event subscription\",\n        \"AsrPsexecWmiChildProcess\", \"Block process creations originating from PSExec and WMI commands\",\n        \"AsrRansomware\", \"Use advanced protection against ransomware\",\n        \"AsrSafeModeReboot\", \"Block rebooting machine in Safe Mode\",\n        \"AsrSafeModeRebooted\", \"Block rebooting machine in Safe Mode\",\n        \"AsrScriptExecutableDownload\", \"Block JavaScript or VBScript from launching downloaded executable content\",\n        \"AsrUntrustedExecutable\", \"Block executable files from running unless they meet a prevalence, age, or trusted list criterion\",\n        \"AsrUntrustedUsbProcess\", \"Block untrusted and unsigned processes that run from USB\",\n        \"AsrVulnerableSignedDriver\", \"Block abuse of exploited vulnerable signed drivers\"\n];\nDeviceEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where ActionType startswith \"Asr\"\n| extend Mode = case(ActionType endswith \"Audited\", \"Audit\", ActionType endswith \"WarnBypassed\", \"Warning bypassed\",\n        ActionType endswith \"Blocked\", \"Block\", \"Other\")\n| extend Stem = replace_regex(ActionType, @\"(Audited|Blocked|WarnBypassed)$\", \"\")\n| lookup kind=leftouter Rules on Stem\n| extend Rule = iff(isempty(Rule), ActionType, Rule)\n| where Mode == \"Block\"\n| where isnotempty(InitiatingProcessAccountName)\n| summarize Events = count(), Devices = dcount(DeviceId), Rules = make_set(Rule, 4), Latest = max(Timestamp)\n    by InitiatingProcessAccountName, InitiatingProcessAccountDomain\n| top 50 by Events",
+              "size": 0,
+              "title": "Accounts with the most blocks",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "Nothing was blocked in this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Events",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  },
+                  {
+                    "columnMatch": "Devices",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "gray"
+                    }
+                  },
+                  {
+                    "columnMatch": "Latest",
+                    "formatter": 6
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 50,
+                "labelSettings": [
+                  {
+                    "columnId": "InitiatingProcessAccountName",
+                    "label": "Account"
+                  },
+                  {
+                    "columnId": "InitiatingProcessAccountDomain",
+                    "label": "Domain"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "50",
+            "name": "blocks-accounts-with-the-most-blocks",
+            "id": "21b46aa8-48e9-5cd3-8aa5-c9a35c024f69"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Rules = datatable(Stem: string, Rule: string) [\n        \"AsrAbusedSystemTool\", \"Block use of copied or impersonated system tools\",\n        \"AsrAdobeReaderChildProcess\", \"Block Adobe Reader from creating child processes\",\n        \"AsrExecutableEmailContent\", \"Block executable content from email client and webmail\",\n        \"AsrExecutableOfficeContent\", \"Block Office applications from creating executable content\",\n        \"AsrLsassCredentialTheft\", \"Block credential stealing from the Windows local security authority subsystem\",\n        \"AsrObfuscatedScript\", \"Block execution of potentially obfuscated scripts\",\n        \"AsrOfficeChildProcess\", \"Block all Office applications from creating child processes\",\n        \"AsrOfficeCommAppChildProcess\", \"Block Office communication application from creating child processes\",\n        \"AsrOfficeMacroWin32ApiCalls\", \"Block Win32 API calls from Office macros\",\n        \"AsrOfficeProcessInjection\", \"Block Office applications from injecting code into other processes\",\n        \"AsrPersistenceThroughWmi\", \"Block persistence through WMI event subscription\",\n        \"AsrPsexecWmiChildProcess\", \"Block process creations originating from PSExec and WMI commands\",\n        \"AsrRansomware\", \"Use advanced protection against ransomware\",\n        \"AsrSafeModeReboot\", \"Block rebooting machine in Safe Mode\",\n        \"AsrSafeModeRebooted\", \"Block rebooting machine in Safe Mode\",\n        \"AsrScriptExecutableDownload\", \"Block JavaScript or VBScript from launching downloaded executable content\",\n        \"AsrUntrustedExecutable\", \"Block executable files from running unless they meet a prevalence, age, or trusted list criterion\",\n        \"AsrUntrustedUsbProcess\", \"Block untrusted and unsigned processes that run from USB\",\n        \"AsrVulnerableSignedDriver\", \"Block abuse of exploited vulnerable signed drivers\"\n];\nDeviceEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where ActionType startswith \"Asr\"\n| extend Mode = case(ActionType endswith \"Audited\", \"Audit\", ActionType endswith \"WarnBypassed\", \"Warning bypassed\",\n        ActionType endswith \"Blocked\", \"Block\", \"Other\")\n| extend Stem = replace_regex(ActionType, @\"(Audited|Blocked|WarnBypassed)$\", \"\")\n| lookup kind=leftouter Rules on Stem\n| extend Rule = iff(isempty(Rule), ActionType, Rule)\n| where Mode == \"Block\"\n| summarize Events = count(), Devices = dcount(DeviceId), Accounts = dcount(InitiatingProcessAccountName),\n    Path = take_any(FolderPath), Latest = max(Timestamp) by Rule, InitiatingProcessFileName, FileName\n| top 200 by Events\n| project Rule, InitiatingProcessFileName, FileName, Events, Devices, Accounts, Path, Latest",
+              "size": 0,
+              "title": "What was blocked",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "Nothing was blocked in this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Events",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  },
+                  {
+                    "columnMatch": "Devices",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "gray"
+                    }
+                  },
+                  {
+                    "columnMatch": "Latest",
+                    "formatter": 6
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 200,
+                "labelSettings": [
+                  {
+                    "columnId": "InitiatingProcessFileName",
+                    "label": "Program"
+                  },
+                  {
+                    "columnId": "FileName",
+                    "label": "File or target"
+                  },
+                  {
+                    "columnId": "Path",
+                    "label": "Example path"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "100",
+            "name": "blocks-what-was-blocked",
+            "id": "929dfc93-c0ab-5e7f-9eb2-55fd4f9003d9"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Rules = datatable(Stem: string, Rule: string) [\n        \"AsrAbusedSystemTool\", \"Block use of copied or impersonated system tools\",\n        \"AsrAdobeReaderChildProcess\", \"Block Adobe Reader from creating child processes\",\n        \"AsrExecutableEmailContent\", \"Block executable content from email client and webmail\",\n        \"AsrExecutableOfficeContent\", \"Block Office applications from creating executable content\",\n        \"AsrLsassCredentialTheft\", \"Block credential stealing from the Windows local security authority subsystem\",\n        \"AsrObfuscatedScript\", \"Block execution of potentially obfuscated scripts\",\n        \"AsrOfficeChildProcess\", \"Block all Office applications from creating child processes\",\n        \"AsrOfficeCommAppChildProcess\", \"Block Office communication application from creating child processes\",\n        \"AsrOfficeMacroWin32ApiCalls\", \"Block Win32 API calls from Office macros\",\n        \"AsrOfficeProcessInjection\", \"Block Office applications from injecting code into other processes\",\n        \"AsrPersistenceThroughWmi\", \"Block persistence through WMI event subscription\",\n        \"AsrPsexecWmiChildProcess\", \"Block process creations originating from PSExec and WMI commands\",\n        \"AsrRansomware\", \"Use advanced protection against ransomware\",\n        \"AsrSafeModeReboot\", \"Block rebooting machine in Safe Mode\",\n        \"AsrSafeModeRebooted\", \"Block rebooting machine in Safe Mode\",\n        \"AsrScriptExecutableDownload\", \"Block JavaScript or VBScript from launching downloaded executable content\",\n        \"AsrUntrustedExecutable\", \"Block executable files from running unless they meet a prevalence, age, or trusted list criterion\",\n        \"AsrUntrustedUsbProcess\", \"Block untrusted and unsigned processes that run from USB\",\n        \"AsrVulnerableSignedDriver\", \"Block abuse of exploited vulnerable signed drivers\"\n];\nDeviceEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where ActionType startswith \"Asr\"\n| extend Mode = case(ActionType endswith \"Audited\", \"Audit\", ActionType endswith \"WarnBypassed\", \"Warning bypassed\",\n        ActionType endswith \"Blocked\", \"Block\", \"Other\")\n| extend Stem = replace_regex(ActionType, @\"(Audited|Blocked|WarnBypassed)$\", \"\")\n| lookup kind=leftouter Rules on Stem\n| extend Rule = iff(isempty(Rule), ActionType, Rule)\n| where Mode == \"Warning bypassed\"\n| summarize Events = count(), Devices = dcount(DeviceId), Latest = max(Timestamp)\n    by Rule, InitiatingProcessAccountName, InitiatingProcessFileName, FileName\n| top 100 by Events",
+              "size": 0,
+              "title": "Warnings people bypassed",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "Nobody bypassed a warning in this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Events",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "redBright"
+                    }
+                  },
+                  {
+                    "columnMatch": "Latest",
+                    "formatter": 6
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 100,
+                "labelSettings": [
+                  {
+                    "columnId": "InitiatingProcessAccountName",
+                    "label": "Account"
+                  },
+                  {
+                    "columnId": "InitiatingProcessFileName",
+                    "label": "Program"
+                  },
+                  {
+                    "columnId": "FileName",
+                    "label": "File or target"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "100",
+            "name": "blocks-warnings-people-bypassed",
+            "id": "4363b262-ef55-5a3f-961f-e34f4bd728c1"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "blocks"
+      },
+      "name": "tab-blocks",
+      "id": "ba1d19cd-a814-5e3b-982c-2c1698f731d1"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 1,
+            "content": {
+              "json": "Devices with the most events. Select a row to list that device's events underneath."
+            },
+            "name": "devices-guide",
+            "id": "1f181f98-4205-5b64-b1f5-bd1598ad990b"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Rules = datatable(Stem: string, Rule: string) [\n        \"AsrAbusedSystemTool\", \"Block use of copied or impersonated system tools\",\n        \"AsrAdobeReaderChildProcess\", \"Block Adobe Reader from creating child processes\",\n        \"AsrExecutableEmailContent\", \"Block executable content from email client and webmail\",\n        \"AsrExecutableOfficeContent\", \"Block Office applications from creating executable content\",\n        \"AsrLsassCredentialTheft\", \"Block credential stealing from the Windows local security authority subsystem\",\n        \"AsrObfuscatedScript\", \"Block execution of potentially obfuscated scripts\",\n        \"AsrOfficeChildProcess\", \"Block all Office applications from creating child processes\",\n        \"AsrOfficeCommAppChildProcess\", \"Block Office communication application from creating child processes\",\n        \"AsrOfficeMacroWin32ApiCalls\", \"Block Win32 API calls from Office macros\",\n        \"AsrOfficeProcessInjection\", \"Block Office applications from injecting code into other processes\",\n        \"AsrPersistenceThroughWmi\", \"Block persistence through WMI event subscription\",\n        \"AsrPsexecWmiChildProcess\", \"Block process creations originating from PSExec and WMI commands\",\n        \"AsrRansomware\", \"Use advanced protection against ransomware\",\n        \"AsrSafeModeReboot\", \"Block rebooting machine in Safe Mode\",\n        \"AsrSafeModeRebooted\", \"Block rebooting machine in Safe Mode\",\n        \"AsrScriptExecutableDownload\", \"Block JavaScript or VBScript from launching downloaded executable content\",\n        \"AsrUntrustedExecutable\", \"Block executable files from running unless they meet a prevalence, age, or trusted list criterion\",\n        \"AsrUntrustedUsbProcess\", \"Block untrusted and unsigned processes that run from USB\",\n        \"AsrVulnerableSignedDriver\", \"Block abuse of exploited vulnerable signed drivers\"\n];\nDeviceEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where ActionType startswith \"Asr\"\n| extend Mode = case(ActionType endswith \"Audited\", \"Audit\", ActionType endswith \"WarnBypassed\", \"Warning bypassed\",\n        ActionType endswith \"Blocked\", \"Block\", \"Other\")\n| extend Stem = replace_regex(ActionType, @\"(Audited|Blocked|WarnBypassed)$\", \"\")\n| lookup kind=leftouter Rules on Stem\n| extend Rule = iff(isempty(Rule), ActionType, Rule)\n| where \"{Mode}\" == \"All\" or Mode == \"{Mode}\"\n| make-series Trend = count() default = 0, BlockSeries = countif(Mode == \"Block\") default = 0,\n    AuditSeries = countif(Mode == \"Audit\") default = 0\n    on Timestamp from {TimeRange:start} to {TimeRange:end} step {TimeRange:grain} by DeviceName\n| extend Events = tolong(array_sum(Trend)), Blocked = tolong(array_sum(BlockSeries)), Audited = tolong(array_sum(AuditSeries))\n| top 100 by Events\n| project DeviceName, Events, Trend, Blocked, Audited",
+              "size": 0,
+              "title": "Devices",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Events",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  },
+                  {
+                    "columnMatch": "Trend",
+                    "formatter": 9,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  },
+                  {
+                    "columnMatch": "Blocked",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "blue"
+                    }
+                  },
+                  {
+                    "columnMatch": "Audited",
+                    "formatter": 4,
+                    "formatOptions": {
+                      "min": 0,
+                      "palette": "orange"
+                    }
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 100,
+                "labelSettings": [
+                  {
+                    "columnId": "DeviceName",
+                    "label": "Device"
+                  }
+                ]
+              },
+              "showExportToExcel": true,
+              "exportFieldName": "DeviceName",
+              "exportParameterName": "Device"
+            },
+            "customWidth": "100",
+            "name": "devices-devices",
+            "id": "fb933066-b5b4-50fb-a89e-a98a4c78ed12"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "let Rules = datatable(Stem: string, Rule: string) [\n        \"AsrAbusedSystemTool\", \"Block use of copied or impersonated system tools\",\n        \"AsrAdobeReaderChildProcess\", \"Block Adobe Reader from creating child processes\",\n        \"AsrExecutableEmailContent\", \"Block executable content from email client and webmail\",\n        \"AsrExecutableOfficeContent\", \"Block Office applications from creating executable content\",\n        \"AsrLsassCredentialTheft\", \"Block credential stealing from the Windows local security authority subsystem\",\n        \"AsrObfuscatedScript\", \"Block execution of potentially obfuscated scripts\",\n        \"AsrOfficeChildProcess\", \"Block all Office applications from creating child processes\",\n        \"AsrOfficeCommAppChildProcess\", \"Block Office communication application from creating child processes\",\n        \"AsrOfficeMacroWin32ApiCalls\", \"Block Win32 API calls from Office macros\",\n        \"AsrOfficeProcessInjection\", \"Block Office applications from injecting code into other processes\",\n        \"AsrPersistenceThroughWmi\", \"Block persistence through WMI event subscription\",\n        \"AsrPsexecWmiChildProcess\", \"Block process creations originating from PSExec and WMI commands\",\n        \"AsrRansomware\", \"Use advanced protection against ransomware\",\n        \"AsrSafeModeReboot\", \"Block rebooting machine in Safe Mode\",\n        \"AsrSafeModeRebooted\", \"Block rebooting machine in Safe Mode\",\n        \"AsrScriptExecutableDownload\", \"Block JavaScript or VBScript from launching downloaded executable content\",\n        \"AsrUntrustedExecutable\", \"Block executable files from running unless they meet a prevalence, age, or trusted list criterion\",\n        \"AsrUntrustedUsbProcess\", \"Block untrusted and unsigned processes that run from USB\",\n        \"AsrVulnerableSignedDriver\", \"Block abuse of exploited vulnerable signed drivers\"\n];\nDeviceEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where ActionType startswith \"Asr\"\n| extend Mode = case(ActionType endswith \"Audited\", \"Audit\", ActionType endswith \"WarnBypassed\", \"Warning bypassed\",\n        ActionType endswith \"Blocked\", \"Block\", \"Other\")\n| extend Stem = replace_regex(ActionType, @\"(Audited|Blocked|WarnBypassed)$\", \"\")\n| lookup kind=leftouter Rules on Stem\n| extend Rule = iff(isempty(Rule), ActionType, Rule)\n| where \"{Mode}\" == \"All\" or Mode == \"{Mode}\"\n| where DeviceName == \"{Device}\"\n| top 250 by Timestamp desc\n| project Timestamp, Rule, Mode, InitiatingProcessFileName, FileName, FolderPath, InitiatingProcessAccountName,\nInitiatingProcessCommandLine",
+              "size": 0,
+              "title": "Events on the selected device",
+              "showAnalytics": true,
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "queryType": "advancedHunting",
+              "visualization": "table",
+              "noDataMessage": "Nothing to show for this time range.",
+              "noDataMessageStyle": 3,
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Timestamp",
+                    "formatter": 6
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 250,
+                "labelSettings": [
+                  {
+                    "columnId": "Timestamp",
+                    "label": "Time"
+                  },
+                  {
+                    "columnId": "InitiatingProcessFileName",
+                    "label": "Program"
+                  },
+                  {
+                    "columnId": "FileName",
+                    "label": "File or target"
+                  },
+                  {
+                    "columnId": "FolderPath",
+                    "label": "Path"
+                  },
+                  {
+                    "columnId": "InitiatingProcessAccountName",
+                    "label": "Account"
+                  },
+                  {
+                    "columnId": "InitiatingProcessCommandLine",
+                    "label": "Command line"
+                  }
+                ]
+              },
+              "showExportToExcel": true
+            },
+            "customWidth": "100",
+            "conditionalVisibility": {
+              "parameterName": "Device",
+              "comparison": "isNotEqualTo"
+            },
+            "name": "devices-events-on-the-selected-device",
+            "id": "25a10f85-f5c6-58ea-9ccb-84afa862c394"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "devices"
+      },
+      "name": "tab-devices",
+      "id": "7f73d33a-c473-59c2-89ab-b3004679eb03"
+    }
+  ],
+  "isLocked": false,
+  "fallbackResourceIds": [],
+  "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json"
+}

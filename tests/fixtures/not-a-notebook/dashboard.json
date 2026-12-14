@@ -1,0 +1,10 @@
+{
+  "version": "1.0",
+  "title": "Security overview",
+  "items": [
+    {
+      "type": "text",
+      "text": "A document with items, but not a Notebook/1.0 one."
+    }
+  ]
+}

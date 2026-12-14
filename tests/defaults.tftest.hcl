@@ -69,13 +69,23 @@ run "reads_the_directory" {
   }
 
   assert {
-    condition     = msgraph_update_resource.this["overview"].body.content.title == "Security overview" && msgraph_update_resource.this["overview"].body.content.items[0].text == "Start here: open incidents, then the alerts behind them." && msgraph_update_resource.this["overview"].body.content.settings.refreshMinutes == 15 && msgraph_update_resource.this["overview"].body.content.settings.showTitle == true
+    condition     = msgraph_update_resource.this["overview"].body.content.version == "Notebook/1.0" && msgraph_update_resource.this["overview"].body.content.items[0].content.json == "Start here: open incidents, then the alerts behind them." && msgraph_update_resource.this["overview"].body.content.items[1].content.gridSettings.rowLimit == 15 && msgraph_update_resource.this["overview"].body.content.items[1].content.gridSettings.filter == true && msgraph_update_resource.this["overview"].body.content.isLocked == false
     error_message = "The file's JSON should be sent as the content, with its text, numbers and booleans as written."
   }
 
   assert {
-    condition     = contains(keys(msgraph_update_resource.this["overview"].body.content.settings), "theme") && msgraph_update_resource.this["overview"].body.content.settings.theme == null
+    condition     = msgraph_update_resource.this["overview"].body.content.items[1].content.query == "AlertInfo\n| summarize arg_max(Timestamp, Severity) by AlertId\n| summarize Alerts = count() by Severity\n| order by Alerts desc"
+    error_message = "A query should be sent as written, line breaks included."
+  }
+
+  assert {
+    condition     = contains(keys(msgraph_update_resource.this["overview"].body.content.items[1].content.gridSettings.formatters[0].formatOptions.thresholdsGrid[2]), "thresholdValue") && msgraph_update_resource.this["overview"].body.content.items[1].content.gridSettings.formatters[0].formatOptions.thresholdsGrid[2].thresholdValue == null
     error_message = "A null in the file should stay in the content, as a null."
+  }
+
+  assert {
+    condition     = msgraph_update_resource.this["overview"].body.content["$schema"] == "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json" && length(msgraph_update_resource.this["overview"].body.content.fallbackResourceIds) == 0
+    error_message = "A key that starts with a dollar sign and an empty list should both be sent."
   }
 
   assert {
@@ -116,12 +126,12 @@ run "hcl_workbooks_join_the_directory" {
     workbooks_dir = "tests/fixtures/valid"
     workbooks = {
       threat-hunting = {
-        content = "{\"version\":\"1.0\",\"title\":\"Threat hunting\",\"items\":[]}"
+        content = "{\"version\":\"Notebook/1.0\",\"items\":[]}"
       }
       adopted = {
         id      = "ba989c62-af63-b8de-286d-7474ec579357"
         name    = "Taken over from the portal"
-        content = "{\"version\":\"2.0\",\"items\":[{\"type\":\"text\",\"text\":\"Now in code.\"}]}"
+        content = "{\"version\":\"Notebook/1.0\",\"items\":[{\"type\":1,\"content\":{\"json\":\"Now in code.\"},\"name\":\"note\"}]}"
       }
     }
   }
@@ -142,7 +152,7 @@ run "hcl_workbooks_join_the_directory" {
   }
 
   assert {
-    condition     = msgraph_update_resource.this["adopted"].body.content.version == "2.0" && msgraph_update_resource.this["adopted"].body.content.items[0].text == "Now in code."
+    condition     = msgraph_update_resource.this["adopted"].body.content.version == "Notebook/1.0" && msgraph_update_resource.this["adopted"].body.content.items[0].type == 1 && msgraph_update_resource.this["adopted"].body.content.items[0].content.json == "Now in code."
     error_message = "content given as JSON text should be sent as the JSON it holds."
   }
 
@@ -296,7 +306,7 @@ run "the_longest_name_passes" {
 
   variables {
     workbooks = {
-      long = { name = join("", [for i in range(256) : "a"]), content = "{}" }
+      long = { name = join("", [for i in range(256) : "a"]), content = "{\"version\":\"Notebook/1.0\",\"items\":[]}" }
     }
   }
 
@@ -408,7 +418,7 @@ run "shared_names_warn" {
   variables {
     workbooks_dir = "tests/fixtures/shared-names"
     workbooks = {
-      second = { name = "Triage", content = "{}" }
+      second = { name = "Triage", content = "{\"version\":\"Notebook/1.0\",\"items\":[]}" }
     }
   }
 
@@ -423,6 +433,69 @@ run "an_arm_template_warns" {
   }
 
   expect_failures = [check.content_is_a_workbook]
+}
+
+# The ARM run above also proves a template is reported once: a second warning would fail it.
+run "a_document_that_is_not_a_notebook_warns" {
+  command = plan
+
+  variables {
+    workbooks_dir = "tests/fixtures/not-a-notebook"
+  }
+
+  expect_failures = [check.content_is_a_notebook]
+}
+
+run "an_empty_object_warns" {
+  command = plan
+
+  variables {
+    workbooks = {
+      empty = { content = "{}" }
+    }
+  }
+
+  expect_failures = [check.content_is_a_notebook]
+}
+
+run "items_that_are_not_a_list_warn" {
+  command = plan
+
+  variables {
+    workbooks = {
+      keyed = { content = "{\"version\":\"Notebook/1.0\",\"items\":{\"first\":{\"type\":1}}}" }
+    }
+  }
+
+  expect_failures = [check.content_is_a_notebook]
+}
+
+run "a_notebook_without_items_warns" {
+  command = plan
+
+  variables {
+    workbooks = {
+      bare = { content = "{\"version\":\"Notebook/1.0\"}" }
+    }
+  }
+
+  expect_failures = [check.content_is_a_notebook]
+}
+
+# A warning only: the workbook is still planned, in case Graph one day takes another shape.
+run "a_document_that_is_not_a_notebook_is_still_planned" {
+  command = plan
+
+  variables {
+    workbooks_dir = "tests/fixtures/not-a-notebook"
+  }
+
+  assert {
+    condition     = msgraph_update_resource.this["dashboard"].body.content.version == "1.0"
+    error_message = "A document that draws the warning should still be sent as written."
+  }
+
+  expect_failures = [check.content_is_a_notebook]
 }
 
 run "example_workbooks_pass_the_checks" {
@@ -448,5 +521,33 @@ run "minimal_example_passes_the_checks" {
   assert {
     condition     = length(msgraph_update_resource.this) == 1
     error_message = "The minimal example's workbook should pass every check."
+  }
+}
+
+run "the_suite_passes_the_checks" {
+  command = plan
+
+  variables {
+    workbooks_dir = "examples/suite/workbooks"
+  }
+
+  # Written out for the same reason as the ids above: someone who applied the suite has these
+  # workbooks, and renaming a file would delete one and create another.
+  assert {
+    condition = output.ids == {
+      "Attack surface reduction" = "1919544a-e92f-5df4-a3d7-3328ab0b9093"
+      "Cloud app activity"       = "a68105de-ab1b-5318-9ea4-db992ba0cb7e"
+      "Device health"            = "48644b35-ea23-5de5-b40f-b0223df04418"
+      "Email protection"         = "980bc2f4-b1e6-509c-bf27-8fb9d99dbc1e"
+      "Identity sign-ins"        = "6e7610d4-43c7-53f9-a628-93fb7c53c739"
+      "Security alerts"          = "f158fd73-af12-53da-b9cf-9cc9b5a60f8e"
+      "Vulnerability management" = "acc19fe1-968b-5322-8fcd-f42683cc9a13"
+    }
+    error_message = "The suite should be these seven workbooks under these ids."
+  }
+
+  assert {
+    condition     = alltrue([for k, r in msgraph_update_resource.this : r.body.content.version == "Notebook/1.0" && length(r.body.content.items) >= 5 && r.body.content.fallbackResourceIds == []])
+    error_message = "Every workbook in the suite should be a whole Notebook/1.0 document, bound to no workspace."
   }
 }

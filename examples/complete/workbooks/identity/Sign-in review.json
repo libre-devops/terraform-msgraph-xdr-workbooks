@@ -1,17 +1,124 @@
 {
-  "version": "1.0",
-  "title": "Sign-in review",
+  "version": "Notebook/1.0",
   "items": [
     {
-      "type": "text",
-      "text": "Review risky sign-ins from the last day, newest first."
+      "type": 1,
+      "content": {
+        "json": "## Sign-in review\n\nSuccessful sign-ins that Microsoft Entra ID Protection scored as risky, for the morning check. Needs Microsoft Entra ID P2."
+      },
+      "name": "guide",
+      "id": "ee123c87-c7e5-5543-8983-e3bbc783637d"
     },
     {
-      "type": "text",
-      "text": "Then the accounts that signed in from more than one country within an hour."
+      "type": 9,
+      "content": {
+        "version": "KqlParameterItem/1.0",
+        "parameters": [
+          {
+            "version": "KqlParameterItem/1.0",
+            "name": "TimeRange",
+            "label": "Time range",
+            "type": 4,
+            "isRequired": true,
+            "isGlobal": true,
+            "typeSettings": {
+              "selectableValues": [
+                {
+                  "durationMs": 3600000
+                },
+                {
+                  "durationMs": 14400000
+                },
+                {
+                  "durationMs": 43200000
+                },
+                {
+                  "durationMs": 86400000
+                },
+                {
+                  "durationMs": 172800000
+                },
+                {
+                  "durationMs": 259200000
+                },
+                {
+                  "durationMs": 604800000
+                },
+                {
+                  "durationMs": 1209600000
+                },
+                {
+                  "durationMs": 2592000000
+                }
+              ],
+              "allowCustom": true
+            },
+            "timeContext": {
+              "durationMs": 86400000
+            },
+            "value": {
+              "durationMs": 86400000
+            },
+            "id": "dfd6170c-ff47-5ea8-bafe-819be6ab9efa"
+          }
+        ],
+        "style": "pills"
+      },
+      "name": "parameters",
+      "id": "c175ccea-414d-597d-a75d-819b7d6c4b69"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "EntraIdSignInEvents\n| where Timestamp between ({TimeRange:start} .. {TimeRange:end})\n| where ErrorCode == 0 and RiskLevelAggregated >= 10\n| summarize SignIns = count(), Countries = make_set(Country, 5), Applications = make_set(Application, 3), Latest = max(Timestamp)\n    by AccountUpn\n| top 50 by SignIns",
+        "size": 0,
+        "title": "People with risky sign-ins that succeeded",
+        "showAnalytics": true,
+        "timeContext": {
+          "durationMs": 0
+        },
+        "timeContextFromParameter": "TimeRange",
+        "queryType": "advancedHunting",
+        "visualization": "table",
+        "noDataMessage": "No risky sign-in succeeded in this time range.",
+        "noDataMessageStyle": 3,
+        "gridSettings": {
+          "formatters": [
+            {
+              "columnMatch": "SignIns",
+              "formatter": 4,
+              "formatOptions": {
+                "min": 0,
+                "palette": "orange"
+              }
+            },
+            {
+              "columnMatch": "Latest",
+              "formatter": 6
+            }
+          ],
+          "filter": true,
+          "rowLimit": 50,
+          "labelSettings": [
+            {
+              "columnId": "AccountUpn",
+              "label": "Person"
+            },
+            {
+              "columnId": "SignIns",
+              "label": "Risky sign-ins"
+            }
+          ]
+        },
+        "showExportToExcel": true
+      },
+      "customWidth": "100",
+      "name": "people-with-risky-sign-ins-that-succeeded",
+      "id": "4eb5b4e1-531e-5098-9980-4500e0d27aa9"
     }
   ],
-  "settings": {
-    "showTitle": true
-  }
+  "isLocked": false,
+  "fallbackResourceIds": [],
+  "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json"
 }

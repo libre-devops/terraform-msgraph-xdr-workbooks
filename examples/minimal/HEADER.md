@@ -16,7 +16,9 @@
 
 The smallest valid call: one workbook, read from the `workbooks` folder. The file name is the
 workbook's key and its display name, and its id is worked out from that name, so applying this in
-two tenants gives the same id in both. Destroying it deletes the workbook. Needs Microsoft Graph's
-`Workbooks.ReadWrite.All` and a tenant onboarded to the Workbooks APIs.
+two tenants gives the same id in both. The workbook is a line of text and one tile that counts the
+last day's alerts: a number there means the workbook reached advanced hunting. Destroying it
+deletes the workbook. Needs Microsoft Graph's `Workbooks.ReadWrite.All` and a tenant onboarded to
+the Workbooks APIs.
 
 [![Terraform Registry](https://img.shields.io/badge/registry-libre--devops-7B42BC?logo=terraform&logoColor=white)](https://registry.terraform.io/namespaces/libre-devops)

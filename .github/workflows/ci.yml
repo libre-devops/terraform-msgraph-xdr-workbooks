@@ -68,7 +68,7 @@ jobs:
       - name: Validate and test the module and examples
         run: |
           set -euo pipefail
-          for d in . examples/minimal examples/complete; do
+          for d in . examples/minimal examples/complete examples/suite; do
             echo "== ${d} =="
             terraform -chdir="${d}" init -backend=false -input=false >/dev/null
             terraform -chdir="${d}" validate
@@ -143,7 +143,7 @@ jobs:
         uses: libre-devops/terraform-azure@6abf8687f8c35f5cdf58b6bece85f89bae6119cb # v1.0.1
         with:
           terraform-code-location: examples
-          terraform-stack-to-run-json: '["minimal","complete"]'
+          terraform-stack-to-run-json: '["minimal","complete","suite"]'
           run-terraform-plan: true
           run-terraform-apply: true
           arm-client-id: ${{ vars.AZURE_CLIENT_ID }}
@@ -161,7 +161,7 @@ jobs:
         uses: libre-devops/terraform-azure@6abf8687f8c35f5cdf58b6bece85f89bae6119cb # v1.0.1
         with:
           terraform-code-location: examples
-          terraform-stack-to-run-json: '["minimal","complete"]'
+          terraform-stack-to-run-json: '["minimal","complete","suite"]'
           run-terraform-plan: false
           run-terraform-plan-destroy: true
           run-terraform-destroy: true

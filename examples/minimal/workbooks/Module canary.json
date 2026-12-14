@@ -1,13 +1,59 @@
 {
-  "version": "1.0",
-  "title": "Module canary",
+  "version": "Notebook/1.0",
   "items": [
     {
-      "type": "text",
-      "text": "Deployed by terraform-msgraph-xdr-workbooks to prove the module works. Safe to delete."
+      "type": 1,
+      "content": {
+        "json": "## Module canary\n\nDeployed by terraform-msgraph-xdr-workbooks to prove the module works. If the tile below shows a number, the workbook reached advanced hunting. Safe to delete."
+      },
+      "name": "guide",
+      "id": "be1bf881-aead-55e6-9b5c-15256960c303"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "AlertInfo\n| where Timestamp > ago(1d)\n| summarize Value = dcount(AlertId)\n| project Order = 1, Metric = \"Alerts in the last day\", Value",
+        "size": 4,
+        "title": "Proof that advanced hunting answers",
+        "showAnalytics": true,
+        "timeContext": {
+          "durationMs": 86400000
+        },
+        "queryType": "advancedHunting",
+        "visualization": "tiles",
+        "noDataMessage": "Nothing to show for this time range.",
+        "noDataMessageStyle": 3,
+        "tileSettings": {
+          "titleContent": {
+            "columnMatch": "Metric",
+            "formatter": 1
+          },
+          "leftContent": {
+            "columnMatch": "Value",
+            "formatter": 12,
+            "formatOptions": {
+              "palette": "auto"
+            },
+            "numberFormat": {
+              "unit": 17,
+              "options": {
+                "style": "decimal",
+                "maximumFractionDigits": 1
+              }
+            }
+          },
+          "showBorder": true,
+          "sortCriteriaField": "Order",
+          "sortOrderField": 1
+        }
+      },
+      "customWidth": "100",
+      "name": "proof-that-advanced-hunting-answers",
+      "id": "e613a735-a361-5500-8ff8-bdb2aec8e3ce"
     }
   ],
-  "settings": {
-    "showTitle": true
-  }
+  "isLocked": false,
+  "fallbackResourceIds": [],
+  "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json"
 }

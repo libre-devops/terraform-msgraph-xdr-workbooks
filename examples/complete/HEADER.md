@@ -14,8 +14,8 @@
 
 # Complete example
 
-Every input: two workbooks from files in folders, one built in HCL with a name that differs from
-its key, and an existing workbook taken over when its GUID is given (with the variable left empty,
+Every input: two small workbooks from files in folders (a risky sign-in review and a device
+triage page, both over advanced hunting), one built in HCL with a name that differs from its key, and an existing workbook taken over when its GUID is given (with the variable left empty,
 nothing is taken over). It also sets the API version, the drift rule, a retry expression and the
 timeouts. Destroying it deletes the workbooks it manages, the one taken over included. Needs
 Microsoft Graph's `Workbooks.ReadWrite.All` and a tenant onboarded to the Workbooks APIs.

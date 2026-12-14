@@ -1,5 +1,7 @@
 {
-  "version": "1.0",
-  "title": "Triage",
-  "items": []
+  "version": "Notebook/1.0",
+  "items": [],
+  "isLocked": false,
+  "fallbackResourceIds": [],
+  "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json"
 }
