@@ -1,0 +1,13 @@
+{
+  "version": "1.0",
+  "title": "Module canary",
+  "items": [
+    {
+      "type": "text",
+      "text": "Deployed by terraform-msgraph-xdr-workbooks to prove the module works. Safe to delete."
+    }
+  ],
+  "settings": {
+    "showTitle": true
+  }
+}

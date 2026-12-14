@@ -1,0 +1,13 @@
+{
+  "version": "1.0",
+  "title": "Device triage",
+  "items": [
+    {
+      "type": "text",
+      "text": "Start with devices that have an active alert and no recent check-in."
+    }
+  ],
+  "settings": {
+    "showTitle": true
+  }
+}

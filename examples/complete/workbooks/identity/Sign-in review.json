@@ -1,0 +1,17 @@
+{
+  "version": "1.0",
+  "title": "Sign-in review",
+  "items": [
+    {
+      "type": "text",
+      "text": "Review risky sign-ins from the last day, newest first."
+    },
+    {
+      "type": "text",
+      "text": "Then the accounts that signed in from more than one country within an hour."
+    }
+  ],
+  "settings": {
+    "showTitle": true
+  }
+}

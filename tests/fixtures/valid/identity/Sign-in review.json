@@ -1,0 +1,14 @@
+{
+  "version": "1.0",
+  "title": "Sign-in review",
+  "items": [
+    {
+      "type": "text",
+      "text": "Risky sign-ins in the last day."
+    },
+    {
+      "type": "text",
+      "text": "Accounts with more than one country in an hour."
+    }
+  ]
+}

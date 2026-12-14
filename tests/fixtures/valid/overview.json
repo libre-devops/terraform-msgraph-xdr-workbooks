@@ -1,0 +1,15 @@
+{
+  "version": "1.0",
+  "title": "Security overview",
+  "items": [
+    {
+      "type": "text",
+      "text": "Start here: open incidents, then the alerts behind them."
+    }
+  ],
+  "settings": {
+    "showTitle": true,
+    "refreshMinutes": 15,
+    "theme": null
+  }
+}

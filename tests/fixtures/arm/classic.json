@@ -1,0 +1,17 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {},
+  "resources": [
+    {
+      "type": "Microsoft.Insights/workbooks",
+      "apiVersion": "2022-04-01",
+      "name": "00000000-0000-0000-0000-000000000000",
+      "kind": "shared",
+      "properties": {
+        "displayName": "Exported from Sentinel",
+        "serializedData": "{}"
+      }
+    }
+  ]
+}
