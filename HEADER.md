@@ -40,6 +40,23 @@ It comes with [a suite of seven workbooks](#the-workbook-suite) to start from: e
 security alerts, identity sign-ins, device health, attack surface reduction, vulnerability
 management and cloud app activity.
 
+## What the beta API does
+
+Tried on 22 December 2026, on a tenant given Microsoft 365 E5 that day, with
+`Workbooks.ReadWrite.All`:
+
+| Request | An application | A signed-in Global Administrator |
+| ------- | -------------- | -------------------------------- |
+| List workbooks | Works | Works |
+| `POST`, with Microsoft's own [example](https://learn.microsoft.com/en-us/graph/api/security-post-workbooks?view=graph-rest-beta) | `403` | `403` |
+| `POST`, with a notebook document | `403` | `403` |
+| `PATCH` on a new GUID, which this module sends | `403` | `403` |
+
+Each `403` reads `Access to the requested workbook operation was denied`. The permission is granted,
+the body is Microsoft's, and an administrator is refused as an application is, so the tenant itself
+is the likeliest cause: Microsoft requires one "onboarded to use the Workbooks APIs", without saying
+how. If you see the same `403`, a change to the workbook or the permission will not fix it.
+
 ## Usage
 
 ```hcl
@@ -243,10 +260,8 @@ It warns, without failing, when:
 ## Before you use it
 
 - **Beta, and no workbook created on a real tenant yet.** The API is in Graph beta and may change.
-  On 22 December 2026, on a tenant licensed that day, Graph listed workbooks for an application with
-  `Workbooks.ReadWrite.All` but refused to create one: `403 Access to the requested workbook
-  operation was denied`. The cause is not known. Apply the minimal example to a test tenant first:
-  its one tile shows a number when the workbook has reached advanced hunting.
+  See [what the beta API does](#what-the-beta-api-does), and apply the minimal example to a test
+  tenant first: its one tile shows a number when the workbook has reached advanced hunting.
 - **A workbook shows what its reader may see.** Microsoft says workbook permissions "don't grant
   access to the underlying data": a person without rights to a table sees its tiles empty.
 - **The tenant must be onboarded.** Microsoft says "the tenant must be active and onboarded to use
