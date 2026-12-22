@@ -242,11 +242,11 @@ It warns, without failing, when:
 
 ## Before you use it
 
-- **Beta, and not yet applied to a real tenant.** The API is in Graph beta and may change. The
-  tests prove what the module sends and how Terraform plans each change; they cannot prove what
-  Graph accepts or what the portal draws. Apply the minimal example to a test tenant first: its
-  one tile shows a number when the workbook has reached advanced hunting. Open an issue with
-  anything Graph refuses.
+- **Beta, and no workbook created on a real tenant yet.** The API is in Graph beta and may change.
+  On 22 December 2026, on a tenant licensed that day, Graph listed workbooks for an application with
+  `Workbooks.ReadWrite.All` but refused to create one: `403 Access to the requested workbook
+  operation was denied`. The cause is not known. Apply the minimal example to a test tenant first:
+  its one tile shows a number when the workbook has reached advanced hunting.
 - **A workbook shows what its reader may see.** Microsoft says workbook permissions "don't grant
   access to the underlying data": a person without rights to a table sees its tiles empty.
 - **The tenant must be onboarded.** Microsoft says "the tenant must be active and onboarded to use
