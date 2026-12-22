@@ -52,10 +52,15 @@ Tried on 22 December 2026, on a tenant given Microsoft 365 E5 that day, with
 | `POST`, with a notebook document | `403` | `403` |
 | `PATCH` on a new GUID, which this module sends | `403` | `403` |
 
-Each `403` reads `Access to the requested workbook operation was denied`. The permission is granted,
-the body is Microsoft's, and an administrator is refused as an application is, so the tenant itself
-is the likeliest cause: Microsoft requires one "onboarded to use the Workbooks APIs", without saying
-how. If you see the same `403`, a change to the workbook or the permission will not fix it.
+Each `403` reads `Access to the requested workbook operation was denied`. About 40 more forms of
+write were tried as the application: other bodies down to an empty `content`, other headers, a
+batch, and other ways of writing the address. Every sound one got the same `403`.
+
+Graph does answer the rest: `400` with a reason for a body without a name or content, `404` for an
+id that does not exist, `412` for an `If-Match` on one. It refuses only the save itself. So the
+likeliest cause is the tenant, which Microsoft requires to be "onboarded to use the Workbooks APIs"
+without saying how. If you see the same `403`, a change to the workbook or the permission will not
+fix it.
 
 ## Usage
 
