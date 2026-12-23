@@ -42,25 +42,18 @@ management and cloud app activity.
 
 ## What the beta API does
 
-Tried on 22 December 2026, on a tenant given Microsoft 365 E5 that day, with
-`Workbooks.ReadWrite.All`:
+- **A newly licensed tenant can refuse every save at first.** On the evening it was given Microsoft
+  365 E5, a tenant answered `403`, `Access to the requested workbook operation was denied`, to every
+  `POST` and `PATCH`, from an application with `Workbooks.ReadWrite.All` and from a Global
+  Administrator alike. Listing worked. By the next morning the same requests were accepted, with
+  the module and the permission unchanged. If you see this `403`, wait some hours and apply again:
+  changing the workbook will not help.
+- **The API can work before the portal does.** That tenant's Defender portal still had no Workbooks
+  page once Graph was saving workbooks.
 
-| Request | An application | A signed-in Global Administrator |
-| ------- | -------------- | -------------------------------- |
-| List workbooks | Works | Works |
-| `POST`, with Microsoft's own [example](https://learn.microsoft.com/en-us/graph/api/security-post-workbooks?view=graph-rest-beta) | `403` | `403` |
-| `POST`, with a notebook document | `403` | `403` |
-| `PATCH` on a new GUID, which this module sends | `403` | `403` |
-
-Each `403` reads `Access to the requested workbook operation was denied`. About 40 more forms of
-write were tried as the application: other bodies down to an empty `content`, other headers, a
-batch, and other ways of writing the address. Every sound one got the same `403`.
-
-Graph does answer the rest: `400` with a reason for a body without a name or content, `404` for an
-id that does not exist, `412` for an `If-Match` on one. It refuses only the save itself. So the
-likeliest cause is the tenant, which Microsoft requires to be "onboarded to use the Workbooks APIs"
-without saying how. If you see the same `403`, a change to the workbook or the permission will not
-fix it.
+Tested on that tenant on 23 December 2026: all three [examples](./examples) were created, changed,
+put back after a rename and a deletion made outside Terraform, and destroyed. Plans in between showed
+no changes.
 
 ## Usage
 
@@ -264,9 +257,9 @@ It warns, without failing, when:
 
 ## Before you use it
 
-- **Beta, and no workbook created on a real tenant yet.** The API is in Graph beta and may change.
-  See [what the beta API does](#what-the-beta-api-does), and apply the minimal example to a test
-  tenant first: its one tile shows a number when the workbook has reached advanced hunting.
+- **Beta.** The API may change. See [what the beta API does](#what-the-beta-api-does), and apply the
+  minimal example to a test tenant first: its one tile shows a number when the workbook has reached
+  advanced hunting.
 - **A workbook shows what its reader may see.** Microsoft says workbook permissions "don't grant
   access to the underlying data": a person without rights to a table sees its tiles empty.
 - **The tenant must be onboarded.** Microsoft says "the tenant must be active and onboarded to use
