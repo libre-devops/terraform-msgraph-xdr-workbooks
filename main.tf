@@ -42,7 +42,7 @@ resource "msgraph_update_resource" "this" {
     updated_by = "lastUpdatedByUpn"
   }
 
-  retry = var.retry_error_message_regex == null ? null : { error_message_regex = var.retry_error_message_regex }
+  retry = local.retry
 
   timeouts {
     create = var.timeouts.create
@@ -70,7 +70,7 @@ resource "msgraph_resource_action" "delete" {
   when         = "destroy"
   api_version  = var.api_version
 
-  retry = var.retry_error_message_regex == null ? null : { error_message_regex = var.retry_error_message_regex }
+  retry = local.retry
 
   timeouts {
     create = var.timeouts.create

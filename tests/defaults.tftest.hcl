@@ -189,7 +189,7 @@ run "inputs_reach_both_resources" {
   }
 
   assert {
-    condition     = msgraph_update_resource.this["overview"].retry.error_message_regex == tolist(["TooManyRequests"]) && msgraph_resource_action.delete["overview"].retry.error_message_regex == tolist(["TooManyRequests"])
+    condition     = msgraph_update_resource.this["overview"].retry.error_message_regex == tolist(local.retry.error_message_regex) && msgraph_resource_action.delete["overview"].retry.error_message_regex == tolist(local.retry.error_message_regex)
     error_message = "The retry expressions should reach the workbook and its delete."
   }
 
